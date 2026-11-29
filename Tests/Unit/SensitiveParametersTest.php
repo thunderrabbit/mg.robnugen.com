@@ -19,6 +19,7 @@ class SensitiveParametersTest extends Unit
             'raw login cookie' => [\Auth\IsLoggedIn::class, 'getUserIdForCookieInDatabase', 'cookie'],
             'hashed password' => [\Auth\PasswordHash::class, 'make', 'password'],
             'policy password' => [\Auth\PasswordPolicy::class, 'problems', 'password'],
+            'posted form' => [\Input\PasswordField::class, 'read', 'from'],
             'verified password' => [\Database\PasswordRepository::class, 'verifyPassword', 'password'],
             'current password' => [\Database\PasswordRepository::class, 'changePassword', 'current_password'],
             'new password' => [\Database\PasswordRepository::class, 'changePassword', 'new_password'],
