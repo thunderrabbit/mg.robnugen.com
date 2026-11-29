@@ -31,7 +31,7 @@ OPTED_IN = {
     "rector_level", "rector_types",
     "security_argon2id", "security_errors_hidden", "security_headers", "security_login_cookie",
     "security_login_counts_first", "security_logout_post_only", "security_no_debug_parameter",
-    "security_password_policy", "security_path_boundary", "security_php_floor",
+    "security_password_policy", "security_passwords_as_hex", "security_path_boundary", "security_php_floor",
     "security_sensitive_parameters", "security_session_cookie", "security_unknown_user_timing",
 }
 
