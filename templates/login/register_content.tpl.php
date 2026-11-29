@@ -9,7 +9,7 @@
 
         <div class="form-row">
             <label for="password">Password:</label>
-            <input type="password" name="pass" id="password" required minlength="<?= \Auth\PasswordPolicy::MIN_CHARACTERS ?>" autocomplete="new-password" aria-describedby="password-hint">
+            <input type="password" name="pass" id="password" data-send-as-hex required minlength="<?= \Auth\PasswordPolicy::MIN_CHARACTERS ?>" autocomplete="new-password" aria-describedby="password-hint">
             <div id="password-hint">At least <?= \Auth\PasswordPolicy::MIN_CHARACTERS ?> characters. Several unrelated words work well.</div>
         </div>
 
@@ -17,6 +17,7 @@
             <input type="submit" id="register-submit" value="Create Account">
         </div>
     </form>
+    <script src="/js/<?= SEMVER ?>/send-as-hex.js"></script>
     <script>
         document.querySelector('form').addEventListener('submit', function() {
             var btn = document.getElementById('register-submit');

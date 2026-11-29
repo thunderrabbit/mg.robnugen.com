@@ -21,7 +21,7 @@ include_once $matches[1] . '/prepend.php';
 $login_error = '';
 if (!$is_logged_in->isLoggedIn() && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim(\Field::string($mla_request->post, 'username'));
-    $password = \Field::string($mla_request->post, 'pass');
+    $password = \Input\PasswordField::read($mla_request->post, 'pass');
 
     // prepend.php has already refused a POST without the CSRF token.
     $result = \Auth\LoginResult::BadCredentials;

@@ -50,7 +50,7 @@
             <div class="PageRow noborder">
                 <label for="current_password">Current Password:</label>
                 <div class="PageInput">
-                    <input type="password" name="current_password" id="current_password" class="validate[required]" required />
+                    <input type="password" name="current_password" id="current_password" data-send-as-hex class="validate[required]" required />
                 </div>
                 <div class="fix"></div>
             </div>
@@ -58,7 +58,7 @@
             <div class="PageRow noborder">
                 <label for="new_password">New Password:</label>
                 <div class="PageInput">
-                    <input type="password" name="new_password" id="new_password" class="validate[required]" required minlength="<?= \Auth\PasswordPolicy::MIN_CHARACTERS ?>" autocomplete="new-password" aria-describedby="new-password-hint" />
+                    <input type="password" name="new_password" id="new_password" data-send-as-hex class="validate[required]" required minlength="<?= \Auth\PasswordPolicy::MIN_CHARACTERS ?>" autocomplete="new-password" aria-describedby="new-password-hint" />
                 </div>
                 <div class="fix" id="new-password-hint">At least <?= \Auth\PasswordPolicy::MIN_CHARACTERS ?> characters. Several unrelated words work well.</div>
             </div>
@@ -66,7 +66,7 @@
             <div class="PageRow noborder">
                 <label for="confirm_password">Confirm New Password:</label>
                 <div class="PageInput">
-                    <input type="password" name="confirm_password" id="confirm_password" class="validate[required]" required />
+                    <input type="password" name="confirm_password" id="confirm_password" data-send-as-hex class="validate[required]" required />
                 </div>
                 <div class="fix"></div>
             </div>
@@ -77,6 +77,7 @@
             </div>
         </fieldset>
     </form>
+    <script src="/js/<?= SEMVER ?>/send-as-hex.js"></script>
 </div>
 
 <div class="PagePanel">

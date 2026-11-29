@@ -20,11 +20,12 @@
         <div class="form-row">
             <label for="password">Password:</label>
             <div style="display: flex; align-items: center;">
-                <input type="password" name="pass" id="password" required style="flex-grow: 1;">
+                <input type="password" name="pass" id="password" data-send-as-hex required style="flex-grow: 1;">
                 <button type="button" id="togglePassword" style="margin-left: 8px; cursor: pointer; padding: 2px 6px;">Show</button>
             </div>
         </div>
 
+    <script src="/js/<?= SEMVER ?>/send-as-hex.js"></script>
     <script>
         const togglePassword = document.querySelector('#togglePassword');
         const password = document.querySelector('#password');

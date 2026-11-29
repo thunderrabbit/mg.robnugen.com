@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // handle form submission...
     $mla_database = \Database\Base::getPDO($config);
     $username = trim(\Field::string($_POST, 'username'));
-    $password = \Field::string($_POST, 'pass');
+    $password = \Input\PasswordField::read($_POST, 'pass');
 
     // Validate input
     $errors = [];

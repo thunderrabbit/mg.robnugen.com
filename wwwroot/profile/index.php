@@ -33,9 +33,9 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Password Change Logic
     if (isset($_POST['change_password_action'])) {
-        $current_password = \Field::string($_POST, 'current_password');
-        $new_password = \Field::string($_POST, 'new_password');
-        $confirm_password = $_POST['confirm_password'] ?? '';
+        $current_password = \Input\PasswordField::read($_POST, 'current_password');
+        $new_password = \Input\PasswordField::read($_POST, 'new_password');
+        $confirm_password = \Input\PasswordField::read($_POST, 'confirm_password');
 
         // Validate input
         if (empty($current_password)) {
