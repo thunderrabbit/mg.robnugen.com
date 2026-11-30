@@ -15,7 +15,7 @@ use Input\PasswordField;
 class PasswordFieldTest extends Unit
 {
     /** The shape DreamHost's firewall refused: rule 933180 reads it as PHP. */
-    private const REFUSED_SHAPE = 'kV$abc123(x;y)Z"\'<>&%+ =\\';
+    private const string REFUSED_SHAPE = 'kV$abc123(x;y)Z"\'<>&%+ =\\';
 
     public function testReadsThePlainFieldWhenNoHexWasSent(): void
     {

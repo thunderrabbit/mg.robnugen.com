@@ -27,7 +27,7 @@ namespace Input;
  */
 final class PasswordField
 {
-    public const HEX_SUFFIX = '_hex';
+    public const string HEX_SUFFIX = '_hex';
 
     /**
      * The password posted as `$name`, or '' when none was.
