@@ -42,7 +42,7 @@ FAKE_MYSQLDUMP = """#!/bin/bash
 {
     echo "mysqldump"
     printf 'arg %s\\n' "$@"
-    file="${1#--defaults-extra-file=}"
+    file="${1#--defaults-file=}"
     echo "mode $(stat -c %a "$file")"
     sed 's/^/file /' "$file"
 } >> "$DB_BACKUP_LOG"
@@ -185,7 +185,7 @@ class BackupTest(DbBackupCase):
         done = self.dump(self.place(), "20261130-010000")
         lines = self.logged()
         given = lines[lines.index("mysqldump") + 1:]
-        self.assertRegex(given[0], r"^arg --defaults-extra-file=.*/\.my-.*\.cnf$")
+        self.assertRegex(given[0], r"^arg --defaults-file=.*/\.my-.*\.cnf$")
         self.assertEqual(["arg --single-transaction", "arg --no-tablespaces", "arg --routines", "arg --triggers",
                           "arg exampledb", "mode 600"], given[1:7])
         self.assertIn('file host="db.example.test"', given)

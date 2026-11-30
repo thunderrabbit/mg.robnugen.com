@@ -132,7 +132,9 @@ done
 
 # --no-tablespaces: a shared-hosting user may not read them, and they are
 # not needed to restore. --single-transaction: no table is locked.
-mysqldump --defaults-extra-file="$SECRETS" --single-transaction --no-tablespaces \
+# --defaults-file, not --defaults-extra-file: the user's own ~/.my.cnf is
+# then not read. One with a database= line suits mysql and stops mysqldump.
+mysqldump --defaults-file="$SECRETS" --single-transaction --no-tablespaces \
     --routines --triggers "$DB_NAME" 2> "$HERE/last-error.log" | gzip > "$DUMP.partial"
 STATUS=("${PIPESTATUS[@]}")
 if [ "${STATUS[0]}" -ne 0 ] || [ "${STATUS[1]}" -ne 0 ]; then
