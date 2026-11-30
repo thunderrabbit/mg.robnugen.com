@@ -137,6 +137,47 @@ class ServerFactsTest(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+    def test_backups_reads_the_answer_past_what_the_dotfiles_print(self):
+        line = ("backups-answer: scripts=1 name=backup-07-site.example.sh sha=" + "c" * 64
+                + " newest=1700000000 count=7 problem=no held=yes now=1700003600")
+        self.ssh("", git_out="tmux new -A -s robone\n" + line + "\n")
+        self.assertEqual({"scripts": 1, "name": "backup-07-site.example.sh", "sha256": "c" * 64,
+                          "newest": 1700000000, "count": 7, "problem": False, "held": True, "now": 1700003600},
+                         server_facts.backups("dh", "site.example/wwwroot"))
+
+    def test_backups_with_nothing_installed(self):
+        self.ssh("", git_out="backups-answer: scripts=0 name=- sha=- newest=0 count=0 problem=no held=no now=5\n")
+        found = server_facts.backups("dh", "site.example")
+        self.assertEqual((0, None, None, 0), (found["scripts"], found["name"], found["sha256"], found["count"]))
+
+    def test_backups_never_opens_a_dump(self):
+        log = os.path.join(self.dir, "asked")
+        path = os.path.join(self.dir, "ssh-logging")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f"#!/usr/bin/env bash\nprintf '%s\\n' \"$2\" > {log}\n"
+                         "echo 'backups-answer: scripts=0 name=- sha=- newest=0 count=0 problem=no held=no now=5'\n")
+        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR)
+        os.environ["SCAN_SSH"] = path
+        server_facts.backups("dh", "site.example")
+        with open(log, encoding="utf-8") as handle:
+            asked = handle.read()
+        self.assertIn('d="$HOME/db-backups/$site"', asked)
+        self.assertIn('sha256sum < "$d/$name"', asked)
+        for reader in ("cat ", "gzip", "gunzip", "zcat", "php ", "grep", "head ", "tail ", "less", "source "):
+            self.assertNotIn(reader, asked)
+
+    def test_backups_is_for_dreamhost_only(self):
+        self.ssh("", git_out="")
+        with self.assertRaisesRegex(server_facts.NoAnswer, "not a DreamHost one"):
+            server_facts.backups("box", "/var/www/site")
+
+    def test_backups_with_any_other_answer_is_no_answer(self):
+        for said in ("", "backups-answer: scripts=1 name=backup.sh sha=- newest=0 count=0 problem=no held=no now=5\n",
+                     "backups-answer: scripts=1 name=backup-07-$(id).sh sha=- newest=0 count=0 problem=no held=no now=5\n"):
+            self.ssh("", git_out=said)
+            with self.assertRaisesRegex(server_facts.NoAnswer, "database dumps"):
+                server_facts.backups("dh", "site.example")
+
     def test_where_reads_the_answer_past_what_the_dotfiles_print(self):
         self.ssh("", git_out="tmux new -A -s robone\nwhere-alias-answer: yes\n")
         self.assertTrue(server_facts.where("dh"))

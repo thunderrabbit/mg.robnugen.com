@@ -9,6 +9,11 @@
                                               "site_config: yes|no", "legacy: yes|no", "kept: yes|no"
     server_facts.py where  ALIAS              whether the user's ~/.bash_aliases defines the
                                               alias `where`: one line, "where: yes|no"
+    server_facts.py backups ALIAS DIRECTORY   the site's database dumps on its server: lines
+                                              "scripts: <n>", "name: <backup script or ->",
+                                              "sha256: <of that script, or ->", "newest: <unixtime>",
+                                              "count: <n>", "problem: yes|no", "held: yes|no",
+                                              "now: <the server's unixtime>"
 
 An EC2 server (an absolute DIRECTORY) is asked first through the ssh host
 <ALIAS>_facts, a forced-command key that runs deets.sh and prints one JSON
@@ -27,6 +32,11 @@ servers only.
 `where` is for the step that gives every server user a `where` alias. It asks
 with `grep -q` for a line that opens `alias where=` and never prints the file.
 Whatever the user's own dotfiles print on the way in is ignored.
+
+`backups` is for the step that dumps a site's database daily (tools/db-backup).
+It looks in ~/db-backups/<checkout's name>/ with `ls`-style globs, `stat` and
+`test -e`, and hashes the backup script. It never opens a dump. DreamHost
+servers only.
 """
 import json
 import os
@@ -45,6 +55,11 @@ SITE_CONFIG = "site_config.php"
 KEPT_SUFFIX = ".Config.php.old"   # after the checkout's name, in the server user's home
 KEPT_BY_HAND = "Config.php.old"   # what the first site converted, by hand, left there
 WHERE_ANSWER = re.compile(r"^where-alias-answer: (yes|no)$", re.MULTILINE)
+
+BACKUPS_ANSWER = re.compile(
+    r"^backups-answer: scripts=(\d{1,4}) name=(-|backup-\d\d-[A-Za-z0-9][A-Za-z0-9._-]*\.sh) "
+    r"sha=(-|[0-9a-f]{64}) newest=(\d{1,12}) count=(\d{1,6}) problem=(yes|no) held=(yes|no) now=(\d{1,12})$",
+    re.MULTILINE)
 
 
 class NoAnswer(Exception):
@@ -171,7 +186,50 @@ def where(alias):
     return answers[0] == "yes"
 
 
+def backups(alias, directory):
+    """What ~/db-backups/<checkout's name>/ holds on a DreamHost server. Raises NoAnswer.
+
+    {"scripts": how many backup scripts, "name": the script's file name or None,
+     "sha256": its hash or None, "newest": the newest finished dump's unixtime (0 for none),
+     "count": finished dumps, "problem": last-problem is there, "held": pruning-held is there,
+     "now": the server's unixtime}
+    """
+    _check(alias, directory)
+    if directory.startswith("/"):
+        raise NoAnswer("its server is not a DreamHost one")
+    there = "git -c " + shlex.quote("safe.directory=*") + " --no-optional-locks -C " + shlex.quote(directory)
+    asked = _run(alias, (
+        f"root=$({there} rev-parse --show-toplevel) || exit 3; "
+        'site=$(basename "$root"); d="$HOME/db-backups/$site"; '
+        'scripts=0; name=-; sha=-; for f in "$d"/backup-*.sh; do '
+        'if test -e "$f"; then scripts=$((scripts + 1)); name=$(basename "$f"); fi; done; '
+        'if test "$scripts" = 1; then sha=$(sha256sum < "$d/$name" | cut -c1-64); fi; '
+        'count=0; newest=0; for f in "$d/$site"-*.sql.gz; do '
+        'if test -e "$f"; then count=$((count + 1)); newest=$(stat -c %Y "$f"); fi; done; '
+        'has() { if test -e "$1"; then echo yes; else echo no; fi; }; '
+        'echo "backups-answer: scripts=$scripts name=$name sha=$sha newest=$newest count=$count '
+        'problem=$(has "$d"/last-problem) held=$(has "$d"/pruning-held) now=$(date +%s)"'))
+    answers = BACKUPS_ANSWER.findall(asked.stdout)
+    if asked.returncode != 0 or len(answers) != 1:
+        said = (asked.stderr.strip().splitlines() or ["no answer"])[-1]
+        raise NoAnswer("could not ask its server about its database dumps: " + said)
+    scripts, name, sha, newest, count, problem, held, now = answers[0]
+    return {"scripts": int(scripts), "name": None if name == "-" else name, "sha256": None if sha == "-" else sha,
+            "newest": int(newest), "count": int(count), "problem": problem == "yes", "held": held == "yes",
+            "now": int(now)}
+
+
 def main(argv):
+    if len(argv) == 4 and argv[1] == "backups":
+        try:
+            for name, value in backups(*argv[2:]).items():
+                if isinstance(value, bool):
+                    value = "yes" if value else "no"
+                print(f"{name}: {'-' if value is None else value}")
+        except NoAnswer as why:
+            print(why, file=sys.stderr)
+            return 1
+        return 0
     if len(argv) == 3 and argv[1] == "where":
         try:
             print("where: " + ("yes" if where(argv[2]) else "no"))
