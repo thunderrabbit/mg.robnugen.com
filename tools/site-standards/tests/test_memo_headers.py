@@ -40,6 +40,8 @@ OPTED_OUT = {
     "checks_in_place": "reads the checkout's own .git/config (core.hooksPath)",
     "css_cascade_guarded": "reads the checkout's own .git/config (core.hooksPath)",
     "js_checks_in_place": "reads the checkout's own .git/config (core.hooksPath)",
+    "db_dumped_daily": "asks the server over ssh, and reads the clock",
+    "db_dumps_off_server": "an idea with nothing to look for yet",
     "js_hotfixes_ported": "compares the server's line with other branches",
     "js_libraries_current": "asks the npm registry, which changes without a commit",
     "js_soaked_on_production": "asks the server over ssh",
