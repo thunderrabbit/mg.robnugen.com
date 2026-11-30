@@ -61,7 +61,19 @@ A site with no database files the step's NAh issue.
 
 **Two scripts** in `tools/db-backup/`, one for every site, as `db-open` is.
 
-`backup.sh DIRECTORY` runs on the site's server, from cron:
+`backup.sh` is the source. On a server it stays for good, so there it has
+the site's name and the number it keeps in its own name, inside the site's
+own backup directory (Rob, 2026-11-30: a user may hold several sites, and
+he wants to see at a glance what each backup does):
+
+    ~/db-backups/<site>/backup-07-<site>.sh
+
+`<site>` is the name of the checkout's top directory, which on DreamHost is
+the site's domain. The two digits are N, the number of dumps kept (01 to
+99). The script reads N from its own name, so the name cannot say one thing
+and the script do another, and there is no separate `keep` file.
+
+`backup-NN-<site>.sh DIRECTORY` runs from cron:
 
 1. Finds the four database values the way `db-open.sh` does (PHP reads
    `site_config.php`, else the old config class, at the web directory or up
@@ -76,25 +88,28 @@ A site with no database files the step's NAh issue.
    when the new dump is at least half the size of the one before it.
    Otherwise it deletes nothing and writes one line to `last-problem`.
 
-Dumps live in `~/db-backups/<checkout directory's name>/` on the server,
-mode 700, files 600: beside the checkout, never in it or in the web root.
-N is the number in that directory's `keep` file.
+Dumps live beside the script in `~/db-backups/<site>/`, mode 700, files
+600: beside the checkout, never in it or in the web root.
 
 `install.sh [--dry-run] [--keep=N] [--shortcode=<code>]` runs on Lemur 13
-from inside the site's checkout. It asks mg where the site is, copies
-`backup.sh` to `~/db-backups/backup.sh` on the server, writes `keep`
-(default 7), and adds one line to the user's crontab if it is not there: a
-daily run at a minute and night hour worked out from the shortcode, so
-sites on one server do not all dump at once. Running it again updates the
-script and `keep` and adds no second cron line. It runs `backup.sh` once so
-the first dump exists at once.
+from inside the site's checkout and is never copied to a server. It asks mg
+where the site is, copies `backup.sh` to the server under the name above
+(N defaults to 7), and adds one line to the user's crontab if it is not
+there: a daily run at a minute and night hour worked out from the
+shortcode, so sites on one server do not all dump at once. The cron line
+names the script, so it too says which site and how many. Running it again
+updates the script and adds no second cron line; with a different
+`--keep` it renames the script and rewrites that site's cron line, leaving
+one script and one line per site. It runs the script once so the first
+dump exists at once.
 
 **The check.** `server_facts.py backups ALIAS DIRECTORY` asks the server
-for three numbers with `ls` and `cat keep` and reads no dump: the newest
-finished dump's time, how many there are, and N. `db_dumped_daily` passes
+for three numbers with `ls` alone and reads no dump: the newest finished
+dump's time, how many there are, and N from the script's name. `db_dumped_daily` passes
 when the newest is under 26 hours old, there are no more than N, and
 `last-problem` is absent or older than the newest dump. It also fails when
-the server's `backup.sh` differs from the scanned commit's (a sha256), so
+the site's directory holds more than one backup script, or when the
+script differs from the scanned commit's `backup.sh` (a sha256), so
 a fix reaches every site through the board. No memo header: it asks a
 server and reads the clock.
 
@@ -107,10 +122,11 @@ tunnel).
 
 **Tests.** `python3 -I -m unittest discover -s tools/db-backup/tests`, with
 stand-ins for `ssh`, `mysqldump` and `crontab`: a good dump is kept and the
-oldest pruned; a failed or cut-short dump leaves no `.sql.gz` and prunes
+oldest pruned; N comes from the script's name; a failed or cut-short dump leaves no `.sql.gz` and prunes
 nothing; a dump under half the last one's size prunes nothing; the
 password is in no argument list and no output; a second install adds no
-second cron line. `test_server_facts.py` gains `backups`.
+second cron line, and one with a new `--keep` leaves one script and one
+line. `test_server_facts.py` gains `backups`.
 
 **Docs.** A short section in `CLAUDE.md`.
 
