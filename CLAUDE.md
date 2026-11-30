@@ -224,6 +224,18 @@ DreamHost retired phpMyAdmin in November 2026. Rob opens a site's production dat
 - **A site's old `phpmyadmin-open*.sh` only reminds.** The Tooling step `phpmyadmin_script_reminds` leaves one `echo` saying to type `ql[TAB]` and no other code. `phpmyadmin_script_removed` is an idea until Rob's fingers have learned the new keys: not before 2027-01-27, and not before he says so.
 - Tests: `python3 -I -m unittest discover -s tools/db-open/tests`. Their stand-in for DBeaver must be named `dbeaver-ce`, the name the script looks for first, or the real one on Lemur 13 is started.
 
+### Daily database dumps (`tools/db-backup/`)
+
+Each DreamHost site's server dumps its own database every night and keeps the newest few. It is the first step of the Recovery track (`db_dumped_daily`); the second, copies out of the site's reach (`db_dumps_off_server`), is an idea. Design: `docs/superpowers/specs/2026-11-30-db-backups-design.md`.
+
+- **`backup.sh` is the source; on a server it is `~/db-backups/<site>/backup-NN-<site>.sh`**, where `<site>` is the name of the site's checkout and `NN` how many dumps it keeps. The script reads both from its own name and refuses to run under any other, so a listing or `crontab -l` says what each backup does. There is no other place the number is kept.
+- **`install.sh [--dry-run] [--keep=N]`** runs on Lemur 13 inside the site's checkout and is never copied to a server. It asks mg where the site is (as `db-open.sh` does), puts the script and one cron line on the server (01:00 to 04:59 by the server's clock, worked out from the shortcode), and runs it once. Without `--keep` a site keeps the number it has, else 7. It rewrites only its own site's cron line, and writes nothing when the crontab could not be read.
+- **Dumps are `<site>-<UTC time>.sql.gz`**, mode 600 in a mode-700 directory, outside the checkout and the web root. A dump is kept only when mysqldump exited 0 and its last line is there. The password reaches mysqldump through a mode-600 file, removed again.
+- **An emptied database must not push out the good dumps.** A dump under half the size of the one before leaves `pruning-held` beside the dumps, and nothing is deleted until a person removes that file. `last-problem` says why the last run made no dump and goes after a good run.
+- **The check opens no dump** (`server_facts.py backups`: globs, `stat`, `test -e`, and a sha256 of the script). It fails when the server's script is not the current `backup.sh`, so a change to that file opens the step again for every site: change it only for a reason worth every site's reinstall.
+- **Never open, copy or download a dump from a session.** Restoring is Rob's.
+- Tests: `python3 -I -m unittest discover -s tools/db-backup/tests`.
+
 ## Development Notes
 
 - No runtime dependencies — pure PHP with custom autoloader. `composer.json` holds dev tools (Codeception, phpcs, PHPStan) plus the platform requirement (PHP 8.5 and the extensions in `Startup\RequiredExtensions`; `prepend.php` fails by name if one is missing, so keep the two lists in step); `vendor/` is never deployed
