@@ -81,12 +81,16 @@ and the script do another, and there is no separate `keep` file.
 2. Hands the password to `mysqldump` through a mode-600 defaults file,
    removed on exit. Never on a command line.
 3. Dumps with `--single-transaction --no-tablespaces --routines
-   --triggers`, gzipped, to `<name>-<UTC yyyymmdd-hhmmss>.sql.gz.partial`.
+   --triggers`, gzipped, to `<site>-<UTC yyyymmdd-hhmmss>.sql.gz.partial`.
 4. Renames it to `.sql.gz` only when mysqldump exited 0 and the dump ends
    with its `-- Dump completed` line.
 5. Prunes to the newest N finished dumps, only after a good dump, and only
    when the new dump is at least half the size of the one before it.
-   Otherwise it deletes nothing and writes one line to `last-problem`.
+   Otherwise it leaves the file `pruning-held` and deletes nothing, on
+   that run or any later one, until a person removes the file. (As built:
+   comparing only with the dump before would let the second small dump
+   prune the good ones.) A run that makes no dump writes one line to
+   `last-problem`, which goes after the next good run.
 
 Dumps live beside the script in `~/db-backups/<site>/`, mode 700, files
 600: beside the checkout, never in it or in the web root.
@@ -94,7 +98,7 @@ Dumps live beside the script in `~/db-backups/<site>/`, mode 700, files
 `install.sh [--dry-run] [--keep=N] [--shortcode=<code>]` runs on Lemur 13
 from inside the site's checkout and is never copied to a server. It asks mg
 where the site is, copies `backup.sh` to the server under the name above
-(N defaults to 7), and adds one line to the user's crontab if it is not
+(N is `--keep`, else what the site has, else 7), and adds one line to the user's crontab if it is not
 there: a daily run at a minute and night hour worked out from the
 shortcode, so sites on one server do not all dump at once. The cron line
 names the script, so it too says which site and how many. Running it again
@@ -107,7 +111,7 @@ dump exists at once.
 for three numbers with `ls` alone and reads no dump: the newest finished
 dump's time, how many there are, and N from the script's name. `db_dumped_daily` passes
 when the newest is under 26 hours old, there are no more than N, and
-`last-problem` is absent or older than the newest dump. It also fails when
+neither `last-problem` nor `pruning-held` is there. It also fails when
 the site's directory holds more than one backup script, or when the
 script differs from the scanned commit's `backup.sh` (a sha256), so
 a fix reaches every site through the board. No memo header: it asks a
@@ -137,8 +141,12 @@ line. `test_server_facts.py` gains `backups`.
 - Whether `backup.sh` shares the PHP snippet with `db-open.sh` by file or
   by copy (it must run on the server with nothing but itself).
 
-## To verify while building
+## Verified, and not
 
-- That a DreamHost shared user's `mysqldump` works with those flags on the
-  8.4 server, on mg first.
-- What DreamHost's own panel restore keeps, noted in the idea step.
+- DreamHost's own panel restore keeps about five days of database backups
+  and says they are not guaranteed (its help pages, read 2026-11-30). The
+  first step's text says so.
+- Not verified: that a DreamHost shared user's `mysqldump` works with those
+  flags on the 8.4 server. Rob asked that the session not run the step, so
+  the first install on mg is the test. A failure leaves `last-problem` and
+  `last-error.log` beside the dumps and deletes nothing.
