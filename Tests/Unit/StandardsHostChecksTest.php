@@ -6,8 +6,10 @@ namespace Tests\Unit;
 
 use Codeception\Test\Unit;
 use Inventory\Standards\CheckResult;
+use Inventory\Standards\FollowUp;
 use Inventory\Standards\HostChecks;
 use Inventory\Standards\HostKind;
+use Inventory\Standards\NoteIssue;
 use Inventory\Standards\Outcome;
 use Inventory\Standards\SiteFacts;
 
@@ -132,6 +134,36 @@ final class StandardsHostChecksTest extends Unit
             $this->answer('repo_located', null, $noCheckout)->detail,
         );
         $this->assertSame(Outcome::Pass, $this->answer('repo_located', null, $both)->outcome);
+    }
+
+    public function testASiteWithNoFollowUpIssuePasses(): void
+    {
+        $result = $this->answer('no_follow_up_waiting', null, new SiteFacts([], null, null));
+
+        $this->assertSame(Outcome::Pass, $result->outcome);
+        $this->assertSame('', $result->detail);
+    }
+
+    public function testAWaitingFollowUpIssueOpensTheStepAndIsNamed(): void
+    {
+        $facts = new SiteFacts([], null, null, followUps: [
+            new NoteIssue(11, FollowUp::PHRASE, 'open', 'Open'),
+            new NoteIssue(17, FollowUp::PHRASE . ' too', 'open', 'Open'),
+        ]);
+
+        $result = $this->answer('no_follow_up_waiting', null, $facts);
+
+        $this->assertSame(Outcome::Fail, $result->outcome);
+        $this->assertSame(
+            'open on mg: /issues/view.php?issue_id=11, /issues/view.php?issue_id=17',
+            $result->detail,
+        );
+    }
+
+    public function testEveryCheckThatNamesAHostIsOneOfMgsOwn(): void
+    {
+        $this->assertSame([], array_diff(HostChecks::NAMES_A_HOST, HostChecks::NAMES));
+        $this->assertSame(['no_follow_up_waiting'], array_values(array_diff(HostChecks::NAMES, HostChecks::NAMES_A_HOST)));
     }
 
     public function testScannerChecksAreNotAnsweredHere(): void
