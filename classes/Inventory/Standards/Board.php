@@ -271,6 +271,27 @@ final class Board implements SiteSource
         $phpTarget = $latest !== [] && array_key_exists('php_target', $latest[0])
             ? RowValue::stringOrNull($latest[0], 'php_target')
             : null;
+        // A site with no project has nowhere for a follow-up issue to be.
+        $followUps = [];
+        if ($projectId !== null) {
+            $rows = $this->rows(
+                'SELECT i.issue_id, i.title, s.slug, s.label
+                   FROM issues i JOIN issue_statuses s ON s.status_id = i.status_id
+                  WHERE i.project_id = ? AND s.slug = ? AND i.title LIKE ?
+                  ORDER BY i.issue_id',
+                [$projectId, FollowUp::OPEN_SLUG, '%' . FollowUp::PHRASE . '%'],
+            );
+            foreach ($rows as $row) {
+                $followUps[] = new NoteIssue(
+                    RowValue::int($row, 'issue_id'),
+                    RowValue::string($row, 'title'),
+                    RowValue::string($row, 'slug'),
+                    RowValue::string($row, 'label'),
+                );
+            }
+            // The query only narrows; FollowUp says which titles count.
+            $followUps = FollowUp::waiting($followUps);
+        }
         $facts = new SiteFacts(
             $domains,
             RowValue::stringOrNull($site, 'checkout_path'),
@@ -278,6 +299,7 @@ final class Board implements SiteSource
             $testDomain,
             $host,
             $phpTarget,
+            $followUps,
         );
 
         $openStates = [];
