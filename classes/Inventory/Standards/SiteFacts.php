@@ -11,12 +11,15 @@ namespace Inventory\Standards;
  * login, and no username; the server link comes first. phpTarget is the PHP
  * the site is moving to, as the latest scan read it from standards-mcp's
  * repos.yaml; a step whose param is `target` is measured against it.
+ * followUps are the issues in its project that wait for whoever finishes its
+ * steps (FollowUp); a site with no project has none.
  */
 final readonly class SiteFacts
 {
     /**
      * @param list<array{domain: string, php_version: ?string, username: ?string, ssh_alias: ?string, login_confirmed_on: ?string}> $domains
      * @param ?array{domain: string, php_version: ?string} $testDomain the site's test domain, if it has one
+     * @param list<NoteIssue> $followUps
      */
     public function __construct(
         public array $domains,
@@ -25,6 +28,7 @@ final readonly class SiteFacts
         public ?array $testDomain = null,
         public HostKind $host = HostKind::DreamHost,
         public ?string $phpTarget = null,
+        public array $followUps = [],
     ) {
     }
 }

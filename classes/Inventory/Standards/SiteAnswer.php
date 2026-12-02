@@ -13,7 +13,8 @@ namespace Inventory\Standards;
  * texts can carry them, so neither is passed on: what mg's own host checks
  * say (HostChecks names the domain or user), and why a scan skipped the site
  * (ServerChoice and ssh name the domain, alias or directory). The page, which
- * only its owner sees, still shows both.
+ * only its owner sees, still shows both. The one host check whose words do go
+ * out is the follow-up one: it names issues on mg and nothing of the host.
  *
  * The PHP the site is served on does go out, as the latest sweep saw it: the
  * php_version track's how-tos say "the PHP the site is served on today", and
@@ -51,7 +52,7 @@ final class SiteAnswer
                 'track' => $line->trackName,
                 'title' => $line->title,
                 'whose_move' => $line->whoseMove->value,
-                'detail' => in_array($line->checkName, HostChecks::NAMES, true) ? self::HOST_DETAIL : $line->detail,
+                'detail' => in_array($line->checkName, HostChecks::NAMES_A_HOST, true) ? self::HOST_DETAIL : $line->detail,
                 'check' => $line->checkName,
                 'check_param' => $line->checkParam,
                 'explanation' => $line->explanation,

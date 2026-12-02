@@ -8,13 +8,31 @@ namespace Inventory\Standards;
  * The checks mg answers itself, from tables it already has: the host facts
  * the DreamHost sweep or the EC2 sweep brought back, and where the code is.
  * The dh_ prefix on four names is historical; it means "answered by mg from
- * host facts", for a site on either host. Every other check belongs to the
+ * host facts", for a site on either host. no_follow_up_waiting is answered
+ * from the issues in the site's project. Every other check belongs to the
  * scanner on Lemur 13.
  */
 final class HostChecks
 {
     /** @var list<string> */
     public const array NAMES = [
+        'dh_has_domain',
+        'dh_ssh_login',
+        'dh_serves_php',
+        'dh_test_serves_php',
+        'host_php_probe',
+        'no_follow_up_waiting',
+        'repo_located',
+    ];
+
+    /**
+     * The checks whose words name a domain, a user or an ssh login, and so
+     * stay on the page. no_follow_up_waiting names only issues on mg, which
+     * the session doing the step has to be told.
+     *
+     * @var list<string>
+     */
+    public const array NAMES_A_HOST = [
         'dh_has_domain',
         'dh_ssh_login',
         'dh_serves_php',
@@ -34,6 +52,7 @@ final class HostChecks
             'dh_serves_php' => self::servesPhp($facts, $param ?? ''),
             'dh_test_serves_php' => self::testServesPhp($facts, $param ?? ''),
             'host_php_probe' => self::phpProbe($facts),
+            'no_follow_up_waiting' => self::noFollowUpWaiting($facts),
             'repo_located' => self::repoLocated($facts),
             default => null,
         };
@@ -148,6 +167,21 @@ final class HostChecks
             return new CheckResult(Outcome::Fail, $domain['domain'] . ' serves ' . $version);
         }
         return null;
+    }
+
+    /**
+     * Passes for a site nobody has left a follow-up issue for, which is
+     * nearly every site, and for a site with no project to leave one in.
+     */
+    private static function noFollowUpWaiting(SiteFacts $facts): CheckResult
+    {
+        if ($facts->followUps === []) {
+            return new CheckResult(Outcome::Pass, '');
+        }
+        return new CheckResult(
+            Outcome::Fail,
+            'open on mg: ' . implode(', ', array_map(FollowUp::path(...), $facts->followUps)),
+        );
     }
 
     private static function repoLocated(SiteFacts $facts): CheckResult

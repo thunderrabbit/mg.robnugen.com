@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Codeception\Test\Unit;
+use Inventory\Standards\FollowUp;
 use Inventory\Standards\Names;
 use Inventory\Standards\NoteIssue;
 use Inventory\Standards\SiteAnswer;
@@ -195,5 +196,15 @@ final class StandardsSiteAnswerTest extends Unit
         $json = (string) json_encode($answer);
         $this->assertStringNotContainsString('example.test', $json);
         $this->assertStringNotContainsString('exampleuser', $json);
+    }
+
+    public function testAFollowUpIssueIsNamedToTheSession(): void
+    {
+        $facts = new SiteFacts([], null, null, followUps: [new NoteIssue(11, FollowUp::PHRASE, 'open', 'Open')]);
+        $steps = [$this->step('follow_up_issue_looked_at', 'no_follow_up_waiting')];
+        $report = SiteReport::build('mg', $facts, $steps, [], [], ['mg'], ['follow_up_issue_looked_at']);
+        $answer = SiteAnswer::of('template', 'mg', null, null, $report, null, null);
+
+        $this->assertSame('open on mg: /issues/view.php?issue_id=11', $answer['open_steps'][0]['detail']);
     }
 }
