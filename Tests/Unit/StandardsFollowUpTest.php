@@ -21,22 +21,22 @@ final class StandardsFollowUpTest extends Unit
 
     public function testATitleThatStartsWithThePhraseIsOne(): void
     {
-        $this->assertTrue(FollowUp::titled('Once you finish /next-mg-step look at this'));
-        $this->assertTrue(FollowUp::titled('Once you finish /next-mg-step look at this: the made-up thing'));
-        $this->assertTrue(FollowUp::titled('Once you finish /next-mg-step look at thisandmore'));
+        $this->assertTrue(FollowUp::titled('Once you finish /next-mg-step look at'));
+        $this->assertTrue(FollowUp::titled('Once you finish /next-mg-step look at a made-up thing'));
+        $this->assertTrue(FollowUp::titled('Once you finish /next-mg-step look attractive'));
     }
 
     public function testCaseAndLeadingSpacesDoNotMatter(): void
     {
-        $this->assertTrue(FollowUp::titled('  once you finish /NEXT-MG-STEP look at this please'));
+        $this->assertTrue(FollowUp::titled('  once you finish /NEXT-MG-step look at this please'));
     }
 
     public function testAnyOtherTitleIsNot(): void
     {
         $this->assertFalse(FollowUp::titled(''));
-        $this->assertFalse(FollowUp::titled('Once you finish /next-mg-step look at that'));
-        $this->assertFalse(FollowUp::titled('Note: Once you finish /next-mg-step look at this'));
-        $this->assertFalse(FollowUp::titled('Once you finish /next-mg-step look at thi'));
+        $this->assertFalse(FollowUp::titled('Once you finish /next-mg-step look a cat'));
+        $this->assertFalse(FollowUp::titled('Note: Once you finish /next-mg-step look at'));
+        $this->assertFalse(FollowUp::titled('Once you finish /next-mg-step look a'));
     }
 
     public function testOnlyOpenOnesWait(): void

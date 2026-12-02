@@ -15,7 +15,7 @@ namespace Inventory\Standards;
  */
 final class FollowUp
 {
-    public const string PHRASE = 'Once you finish /next-mg-step look at this';
+    public const string PHRASE = 'Once you finish /next-mg-step look at';
 
     public const string OPEN_SLUG = 'open';
 

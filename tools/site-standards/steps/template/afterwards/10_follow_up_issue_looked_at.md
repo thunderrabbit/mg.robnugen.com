@@ -8,7 +8,7 @@ Some sites have work that belongs to no other site, so no step can describe
 it. Rob writes that work up as an issue in the site's own mg project, with a
 title that starts
 
-    Once you finish /next-mg-step look at this
+    Once you finish /next-mg-step look at
 
 and anything he likes after it. While such an issue is in status Open, this
 step is open for that site. It is the last step of the last track, so
