@@ -284,9 +284,10 @@ final readonly class SiteStore
     /**
      * What the scanner on Lemur 13 needs to know about each site: where its
      * checkout is, which server to ask what is deployed (or why there is
-     * none to ask), and the branch it is preparing, if any.
+     * none to ask), the branch it is preparing, if any, and the mg project
+     * that holds its issues, which one check compares a site's admin page to.
      *
-     * @return list<array{shortcode: string, standard: string, checkout_path: ?string, server: ?array{ssh_alias: string, directory: string, domain: ?string}, server_problem: ?string, php_current: ?string, test: ?array{domain: string, php_version: ?string, ssh_alias: ?string, directory: ?string}, upgrade_branch: ?string}>
+     * @return list<array{shortcode: string, standard: string, checkout_path: ?string, server: ?array{ssh_alias: string, directory: string, domain: ?string}, server_problem: ?string, php_current: ?string, test: ?array{domain: string, php_version: ?string, ssh_alias: ?string, directory: ?string}, upgrade_branch: ?string, project_id: ?int}>
      */
     public function forScanner(): array
     {
@@ -330,7 +331,7 @@ final readonly class SiteStore
 
         $sites = [];
         $rows = $this->rows(
-            'SELECT s.std_site_id, s.shortcode, t.slug AS standard, s.checkout_path, s.upgrade_branch,
+            'SELECT s.std_site_id, s.shortcode, t.slug AS standard, s.checkout_path, s.upgrade_branch, s.project_id,
                     COALESCE(s.server_site_domain_id, s.server_ec2_site_domain_id) AS named_server,
                     COALESCE(s.test_site_domain_id, s.test_ec2_site_domain_id) AS named_test
                FROM std_sites s JOIN std_standards t ON t.std_standard_id = s.std_standard_id
@@ -381,6 +382,7 @@ final readonly class SiteStore
                 'php_current' => $phpCurrent,
                 'test' => $test,
                 'upgrade_branch' => RowValue::stringOrNull($row, 'upgrade_branch'),
+                'project_id' => RowValue::intOrNull($row, 'project_id'),
             ];
         }
         return $sites;

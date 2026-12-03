@@ -240,6 +240,7 @@ def check_environment(site, env, server_commit=None, server_branch=None, php_tar
         "SITE_SERVER_COMMIT": server_commit,
         "SITE_SERVER_BRANCH": server_branch,
         "SITE_UPGRADE_BRANCH": site.get("upgrade_branch"),
+        "SITE_PROJECT_ID": str(site.get("project_id") or ""),
     }
     return dict(env, **{name: value or "" for name, value in facts.items()})
 
