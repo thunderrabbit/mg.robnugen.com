@@ -12,7 +12,8 @@ reaches them.
 
 The check passes when `wwwroot/` exists and holds no class directory, no
 templates, no `.sql`, no `Config.php`, no `.env`, no `composer.json` and no
-`vendor/`.
+`vendor/`. A site with no `wwwroot/` whose server serves `public/` is read
+there instead, and needs no rename.
 
 ## How to do it
 
