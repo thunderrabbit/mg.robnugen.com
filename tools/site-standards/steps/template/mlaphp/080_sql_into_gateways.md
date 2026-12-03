@@ -20,7 +20,8 @@ names follow whatever the codebase already uses (`get`, `find`, `select`):
 A site that already has gateway classes adds to them in their own style.
 
 The check counts `->prepare(`, `->query(`, `->exec(` and `mysqli_query(`
-calls in PHP files under `wwwroot/`. A site with no `wwwroot/` does the
+calls in PHP files under `wwwroot/`. A site with no `wwwroot/` whose server
+serves `public/` is read there instead. A site with neither does the
 public-files step first.
 
 ## How to do it
@@ -32,7 +33,8 @@ an agent never does it alone. With Rob, one group at a time:
    is how a typo reaches production. List the calls:
    `tools/site-standards/checks/mlaphp_sql_in_gateways.sh <repo>` names the
    first; `git ls-files -z 'wwwroot/**/*.php' | xargs -0 grep -nE -e
-   '->(prepare|query|exec)\s*\(|mysqli_query\s*\('` lists them all.
+   '->(prepare|query|exec)\s*\(|mysqli_query\s*\('` lists them all
+   (`public/` in place of `wwwroot/` on a site that has only that).
 2. The agent proposes a shape for one group: the gateway class for its table
    (instance methods, the connection passed to the constructor), its method
    names in the codebase's existing style, and what each returns, with the
