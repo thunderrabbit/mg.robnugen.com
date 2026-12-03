@@ -5,6 +5,7 @@ whose_move: agent
 check: security_php_floor
 param: 8.6
 model: sonnet
+deploys: agent
 ---
 PHP 8.6 made sessions strict, HttpOnly and SameSite=Lax by default, and the
 template was reviewed against that behaviour. A site that says so in code
@@ -37,6 +38,6 @@ The template is `thunderrabbit/new-DH-user-site`; these are its commits
    CLAUDE.md.
 4. Run the site's gates, then this step's check.
 
-Live check once Rob has deployed: the pages load. If any answers
+Live check once it is deployed: the pages load. If any answers
 "This site needs PHP 8.6 or later", that domain is not on 8.6; tell Rob at
 once.

@@ -3,6 +3,7 @@ title: The server runs on site_config.php
 status: proven
 whose_move: agent
 check: server_on_site_config
+deploys: agent
 ---
 The code can read `site_config.php` since the step before, but the server
 still has the old class file, so every check `Config\Settings` makes is held

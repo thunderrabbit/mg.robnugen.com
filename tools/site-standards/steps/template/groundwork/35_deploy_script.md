@@ -3,6 +3,7 @@ title: Deploys by git with its own deploy script
 status: proven
 whose_move: agent
 check: deploy_script
+deploys: agent
 ---
 The repo has a tracked, executable deploy script that does `git push`, then
 `git pull` over ssh on the site's own server. Every later step ends with

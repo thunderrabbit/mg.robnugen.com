@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: security_headers
 model: sonnet
+deploys: agent
 ---
 Five response headers every page should carry, sent from one place so no page
 has to remember them:
@@ -40,5 +41,5 @@ A site that is meant to be framed by another site, or that serves any page
 over plain HTTP, cannot take these values as they stand; stop and leave it
 to Rob.
 
-Live check once Rob has deployed: `curl -sI` on the home page shows all
+Live check once it is deployed: `curl -sI` on the home page shows all
 five.

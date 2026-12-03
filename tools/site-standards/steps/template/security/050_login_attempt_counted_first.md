@@ -3,6 +3,7 @@ title: A login attempt is counted before its password is checked
 status: proven
 whose_move: agent
 check: security_login_counts_first
+deploys: agent
 ---
 The login throttle asked "is this username over the limit?", checked the
 password, and only then recorded a failure. A burst of parallel guesses all
@@ -33,5 +34,5 @@ The template is `thunderrabbit/new-DH-user-site`; these are its commits
 A site with no login throttle has an earlier job: the auth hardening that
 adds one.
 
-Live check once Rob has deployed: a wrong password is refused, the right one
+Live check once it is deployed: a wrong password is refused, the right one
 still logs in, and too many wrong ones lock the username for the window.

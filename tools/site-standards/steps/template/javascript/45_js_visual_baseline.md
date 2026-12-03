@@ -3,6 +3,7 @@ title: A visual differ can show what a move changed
 status: idea
 whose_move: agent
 check: js_visual_baseline
+deploys: agent
 ---
 Before and after each library move, the site's pages are captured on the test
 domain, a full-page screenshot and the computed style of the elements that

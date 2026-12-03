@@ -4,6 +4,7 @@ status: idea
 whose_move: agent
 check: phpmyadmin_script_removed
 model: haiku
+deploys: agent
 ---
 The reminder left by the step before this one is for Rob's fingers. He
 expects them to know `ql[TAB]` by the end of January 2027. Do not do this

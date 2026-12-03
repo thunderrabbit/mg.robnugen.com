@@ -3,6 +3,7 @@ title: Follow-up issue looked at
 status: proven
 whose_move: agent
 check: no_follow_up_waiting
+deploys: agent
 ---
 Some sites have work that belongs to no other site, so no step can describe
 it. Rob writes that work up as an issue in the site's own mg project, with a

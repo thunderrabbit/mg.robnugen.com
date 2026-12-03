@@ -3,6 +3,7 @@ title: Reminders for admins, kept in the site and counted in the Admin link
 status: proven
 whose_move: agent
 check: admin_notifications
+deploys: agent
 ---
 This builds on `admin_chip_for_pending_migrations`: do that step first. First
 built on games.chatforest.com under mg #851, as the two bubbles after that
@@ -65,5 +66,5 @@ Rob applies nothing by hand for the `01` file. Any later migration with the
 site's own rows is his to apply at `/admin/migrate_tables.php`, where the
 chip will already be counting it.
 
-Live check once Rob has deployed: add a reminder dated today, see the count
+Live check once it is deployed: add a reminder dated today, see the count
 rise on another page, press Completed and see it fall.

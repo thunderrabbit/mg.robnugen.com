@@ -3,6 +3,7 @@ title: The login cookie belongs to the one host that set it
 status: proven
 whose_move: agent
 check: security_login_cookie
+deploys: agent
 ---
 A cookie with a Domain attribute goes to every subdomain of that domain, and
 any of them may overwrite it. The remember-me cookie is a login: it should
@@ -35,5 +36,5 @@ stop and leave it to Rob.
 What the site's owner will notice: everyone is signed out once, because the
 old cookie has another name. Tell Rob before he deploys.
 
-Live check once Rob has deployed: log in, and the browser holds
+Live check once it is deployed: log in, and the browser holds
 `__Host-<cookie_name>` with no Domain.

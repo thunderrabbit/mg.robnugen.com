@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: rector_level
 param: target
+deploys: agent
 ---
 `rector.php` applies the level set for the site's target PHP
 (`LevelSetList::UP_TO_PHP_85` for 8.5, `UP_TO_PHP_83` for 8.3), and a dry run

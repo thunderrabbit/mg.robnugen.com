@@ -3,6 +3,7 @@ title: Classes do not include code files
 status: proven
 whose_move: agent
 check: mlaphp_no_includes_in_classes
+deploys: agent
 ---
 Chapter 12. No class method pulls in a code file by name (`include
 'setup.php'`) to run what is in it; that code becomes a method of its own.

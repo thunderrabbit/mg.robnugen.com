@@ -3,6 +3,7 @@ title: The session cookie is one no sibling site can plant
 status: proven
 whose_move: agent
 check: security_session_cookie
+deploys: agent
 ---
 The PHP session holds the CSRF token. Under PHP's default cookie name,
 `PHPSESSID`, any sibling subdomain can set a session id for the parent domain,
@@ -42,5 +43,5 @@ open across the deploy answers 403 once, because its token was in the old
 session. A site served over plain HTTP gets no session at all, so no form
 works there; that is intended.
 
-Live check once Rob has deployed: the browser holds `__Host-session` and no
+Live check once it is deployed: the browser holds `__Host-session` and no
 `PHPSESSID`, and a form still submits.

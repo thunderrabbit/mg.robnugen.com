@@ -3,6 +3,7 @@ title: Output lives in view files
 status: idea
 whose_move: agent
 check: mlaphp_views
+deploys: agent
 ---
 Chapter 10. Page scripts do not `echo` HTML or build output strings. All output
 goes through a template or view file, and escaping happens there. JSON

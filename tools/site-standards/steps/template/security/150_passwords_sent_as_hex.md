@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: security_passwords_as_hex
 model: sonnet
+deploys: agent
 ---
 DreamHost's firewall (ModSecurity with the OWASP rules) reads every posted
 field for attack patterns. A generated password holding a dollar sign, some
@@ -69,7 +70,7 @@ mg did this in the bubble `Passwords reach PHP past the firewall`.
    each of those pages. Do steps 3 and 4 for every form in the same deploy.
 5. Run the site's gates, then this step's check.
 
-Live check once Rob has deployed, which he does himself because it takes a
+Live check once it is deployed, which Rob does himself because it takes a
 real login: log in with the existing password; the browser's network panel
 shows `pass_hex` and no `pass` in the request. Change the password to one
 holding `$abc(x)` and log in with it. The password manager offers to save

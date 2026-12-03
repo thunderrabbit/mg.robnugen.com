@@ -3,6 +3,7 @@ title: Checks in place for JavaScript (smoke test, ESLint)
 status: idea
 whose_move: agent
 check: js_checks_in_place
+deploys: agent
 ---
 The repo has a browser smoke test and ESLint, and its pre-commit hook runs
 ESLint. PHP's checks never load a page in a browser, so they cannot see a

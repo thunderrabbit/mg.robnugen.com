@@ -3,6 +3,7 @@ title: Objects are handed in, not made in place
 status: idea
 whose_move: agent
 check: mlaphp_no_new_in_pages
+deploys: agent
 ---
 Chapter 6. A class does not build the objects it works with (`new Database`
 inside a method); it takes them as constructor arguments. Page scripts still

@@ -3,6 +3,7 @@ title: One front controller
 status: idea
 whose_move: agent
 check: mlaphp_front_controller
+deploys: agent
 ---
 Chapter 14. URLs stop being file paths. Every request goes to one
 `wwwroot/index.php`, which a router sends to the right page script (later, the

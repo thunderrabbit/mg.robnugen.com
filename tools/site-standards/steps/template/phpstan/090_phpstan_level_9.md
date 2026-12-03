@@ -5,6 +5,7 @@ whose_move: agent
 check: phpstan_level
 param: 9
 model: opus
+deploys: agent
 ---
 All of the site's code is held to PHPStan level 9 or above, no baseline hides
 a finding, and a run is clean.

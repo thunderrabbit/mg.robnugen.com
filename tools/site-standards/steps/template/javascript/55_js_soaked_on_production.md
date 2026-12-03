@@ -4,6 +4,7 @@ status: idea
 whose_move: agent
 check: js_soaked_on_production
 param: 5
+deploys: agent
 ---
 The last library change production runs has run there for five working
 days, and the people who use the site were told what changed. A move is not done when the

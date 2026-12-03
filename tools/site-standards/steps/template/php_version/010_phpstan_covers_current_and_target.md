@@ -4,6 +4,7 @@ status: idea
 whose_move: agent
 check: phpstan_php_range
 param: target
+deploys: agent
 ---
 Every PHPStan config the site runs (`phpstan.neon`, or each
 `phpstan-level-*.neon` tier) sets a `phpVersion` range from the PHP the server

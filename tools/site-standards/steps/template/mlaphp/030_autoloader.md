@@ -3,6 +3,7 @@ title: Classes come from an autoloader
 status: proven
 whose_move: agent
 check: mlaphp_autoloader
+deploys: agent
 ---
 Chapter 3. Classes live under one directory, `classes/`, one class per file
 with the file path following the namespace, and an autoloader registered with

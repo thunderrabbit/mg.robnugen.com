@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: db_dumped_daily
 model: opus
+deploys: agent
 ---
 A site's database is the one part of it that git does not hold. A careless
 migration, generated code that drops a table, or an SQL injection can empty

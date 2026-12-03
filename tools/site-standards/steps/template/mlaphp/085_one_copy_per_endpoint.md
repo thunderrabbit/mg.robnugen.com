@@ -3,6 +3,7 @@ title: One copy of each endpoint
 status: idea
 whose_move: agent
 check: mlaphp_one_copy_per_endpoint
+deploys: agent
 ---
 Not a chapter of the book, but needed before chapter 9 on a site that grew a
 second API beside its first. When two endpoints do the same job (an old

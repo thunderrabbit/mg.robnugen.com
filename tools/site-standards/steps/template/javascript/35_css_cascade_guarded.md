@@ -3,6 +3,7 @@ title: A commit cannot quietly drop a style rule
 status: idea
 whose_move: agent
 check: css_cascade_guarded
+deploys: agent
 ---
 A hook refuses any commit that removes or weakens a rule in the site's
 stylesheets unless the commit says so. A library upgrade brings a new vendor

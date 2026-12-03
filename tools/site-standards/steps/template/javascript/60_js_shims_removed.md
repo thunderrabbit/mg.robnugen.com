@@ -3,6 +3,7 @@ title: No compatibility shims left
 status: proven
 whose_move: agent
 check: js_shims_removed
+deploys: agent
 ---
 The site loads none of the shims that kept old code working during the
 upgrades: jQuery Migrate, Vue's `@vue/compat`, `core-js`, `babel-polyfill`, or

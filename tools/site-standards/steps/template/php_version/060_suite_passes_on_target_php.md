@@ -4,6 +4,7 @@ status: idea
 whose_move: agent
 check: suite_passes_on_php
 param: target
+deploys: agent
 ---
 The site's own safe suite passes against its test domain while that domain serves
 the site's target PHP. "Safe" matters: a site whose test backend is its live backend must never

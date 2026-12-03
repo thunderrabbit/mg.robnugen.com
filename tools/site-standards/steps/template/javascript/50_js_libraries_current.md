@@ -3,6 +3,7 @@ title: Every library on a supported release
 status: proven
 whose_move: agent
 check: js_libraries_current
+deploys: agent
 ---
 Every third-party library is on a release its maintainers still support, or
 has been replaced with one that is. Each library moves one major version at

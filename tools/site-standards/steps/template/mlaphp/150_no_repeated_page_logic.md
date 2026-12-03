@@ -3,6 +3,7 @@ title: No repeated logic in page scripts
 status: idea
 whose_move: agent
 check: mlaphp_no_repeated_logic
+deploys: agent
 ---
 Chapter 15. What every page script repeats (the login check, the paid-account
 check, the JSON error reply, the two-step layout render) moves to one place:

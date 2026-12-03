@@ -3,6 +3,7 @@ title: An unknown username takes as long as a wrong password
 status: proven
 whose_move: agent
 check: security_unknown_user_timing
+deploys: agent
 ---
 For a username that exists, login hashes the typed password to compare it.
 For one that does not, it answered at once. The difference shows on a

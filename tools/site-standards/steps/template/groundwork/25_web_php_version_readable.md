@@ -3,6 +3,7 @@ title: Web PHP version readable
 status: proven
 whose_move: agent
 check: host_php_probe
+deploys: agent
 ---
 The PHP that answers the site's web requests can be read without guessing.
 `php -v` on the server is the command-line PHP, which is often not the one the

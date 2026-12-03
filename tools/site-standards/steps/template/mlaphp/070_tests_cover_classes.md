@@ -3,6 +3,7 @@ title: The classes have tests
 status: idea
 whose_move: agent
 check: mlaphp_tests
+deploys: agent
 ---
 Chapter 7. A unit suite runs, and each class extracted so far has a test. Every
 later chapter moves logic out of page scripts into classes; the tests are what

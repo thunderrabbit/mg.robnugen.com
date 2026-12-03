@@ -3,6 +3,7 @@ title: No deprecation warnings on today's versions
 status: idea
 whose_move: agent
 check: js_deprecations_clear
+deploys: agent
 ---
 With every library still at the version the site runs today, its deprecation
 warnings are switched on and none of them fire. A library's next major release

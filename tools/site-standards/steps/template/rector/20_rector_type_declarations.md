@@ -3,6 +3,7 @@ title: Declare the types Rector can prove
 status: proven
 whose_move: agent
 check: rector_types
+deploys: agent
 ---
 `rector.php` also applies `SetList::TYPE_DECLARATION`, and a dry run finds
 nothing left to change. Rector adds only the parameter, return and property

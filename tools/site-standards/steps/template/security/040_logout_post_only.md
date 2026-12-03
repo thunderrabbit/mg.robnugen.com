@@ -3,6 +3,7 @@ title: Only a POST logs anyone out
 status: proven
 whose_move: agent
 check: security_logout_post_only
+deploys: agent
 ---
 `GET /logout/` revoked every session the user had. A GET is not covered by
 the CSRF check, so a link, an `<img>` or a redirect on another site could
@@ -32,5 +33,5 @@ link that does nothing.
 This needs the central CSRF check in `prepend.php` and the template's own
 `$csrf`. A site without them does those first.
 
-Live check once Rob has deployed: visiting `/logout/` in the address bar
+Live check once it is deployed: visiting `/logout/` in the address bar
 leaves you logged in; the Logout button logs you out.

@@ -3,6 +3,7 @@ title: New passwords are at least 15 characters
 status: proven
 whose_move: agent
 check: security_password_policy
+deploys: agent
 ---
 NIST SP 800-63B-4's rules for a password that is the only factor: at least 15
 characters, each Unicode code point counting as one; no composition rules
@@ -35,6 +36,6 @@ One bubble, opened by a BEGIN commit that only raises the site's version.
 Not part of this step: NIST's check of new passwords against a list of
 known-breached ones.
 
-Live check once Rob has deployed: a 14-character new password is refused
+Live check once it is deployed: a 14-character new password is refused
 with the reason, a 15-character one is taken, and an account with an older,
 shorter password still logs in.

@@ -3,6 +3,7 @@ title: Public files are separate from the rest
 status: proven
 whose_move: agent
 check: mlaphp_public_split
+deploys: agent
 ---
 Chapter 13. The web server serves one directory, `wwwroot/`, and only what a
 browser needs is in it: entry scripts, CSS, JavaScript, images. Classes,

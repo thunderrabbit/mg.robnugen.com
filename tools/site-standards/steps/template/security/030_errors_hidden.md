@@ -3,6 +3,7 @@ title: Errors go to the log, not to the visitor
 status: proven
 whose_move: agent
 check: security_errors_hidden
+deploys: agent
 ---
 `prepend.php` turned `display_errors` on for every visitor, so a warning or an
 uncaught exception printed file paths, SQL and function arguments to anyone.
@@ -40,5 +41,5 @@ Never touch the server's own `Config.php`. What the site's owner will notice:
 errors stop printing. Tell Rob, so he knows to read the error log or set
 `$display_errors = true` on a site strangers cannot reach.
 
-Live check once Rob has deployed: the pages load, and the site's error log
+Live check once it is deployed: the pages load, and the site's error log
 is where a deliberate error shows up.

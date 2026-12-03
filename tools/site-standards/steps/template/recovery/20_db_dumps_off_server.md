@@ -3,6 +3,7 @@ title: A copy of the dumps is out of the site's reach
 status: idea
 whose_move: agent
 check: db_dumps_off_server
+deploys: agent
 ---
 The step before this one keeps the dumps in the site user's own home. On
 DreamHost shared hosting a site's PHP runs as that user, so an attack that

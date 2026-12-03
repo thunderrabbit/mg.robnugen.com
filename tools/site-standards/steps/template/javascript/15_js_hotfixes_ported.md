@@ -3,6 +3,7 @@ title: Every hotfix on the live line is on the upgrade line
 status: proven
 whose_move: agent
 check: js_hotfixes_ported
+deploys: agent
 ---
 A site preparing a long upgrade on its own branch (the one named with
 `site-set --upgrade=`) keeps taking hotfixes on the line its server runs.

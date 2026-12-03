@@ -3,6 +3,7 @@ title: Queries survive MySQL 8.4's reserved words
 status: proven
 whose_move: agent
 check: mysql84_reserved_words
+deploys: agent
 ---
 MySQL 8.4 reserves four words that 8.0 allowed as plain names: `MANUAL`,
 `PARALLEL`, `QUALIFY` and `TABLESAMPLE`. A query that uses one of them as a

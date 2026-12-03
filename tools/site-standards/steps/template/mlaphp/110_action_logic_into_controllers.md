@@ -3,6 +3,7 @@ title: Page scripts become controllers
 status: idea
 whose_move: agent
 check: mlaphp_controllers
+deploys: agent
 ---
 Chapter 11. What is left of each page script after chapters 8 to 10 (reading
 the request, calling a transaction, choosing a view) moves into a controller
