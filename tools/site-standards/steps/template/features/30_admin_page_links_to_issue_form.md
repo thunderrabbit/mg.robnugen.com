@@ -43,5 +43,5 @@ enters it, this step opens again and the link is changed to the first kind.
 
 This is one commit on a branch, not a bubble.
 
-Live check once Rob has deployed: open `/admin/`, press the link, and land on
+Live check once it is deployed: open `/admin/`, press the link, and land on
 mg's form (after logging in to mg) with the right project named.

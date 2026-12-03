@@ -43,5 +43,5 @@ pass `is_admin` there; if a site already sets `is_admin` for the page, only
 the template needs the wrapper. If the page is built in a way this does not
 cover, stop and leave it to Rob.
 
-Live check once Rob has deployed: log in as a non-admin and confirm the home
+Live check once it is deployed: log in as a non-admin and confirm the home
 page has no "Admin Dashboard".

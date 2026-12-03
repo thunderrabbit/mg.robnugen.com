@@ -84,6 +84,6 @@ the site's version, then these.
 
 A site with no menu, or no Admin link in it, stops and leaves it to Rob.
 
-Live check once Rob has deployed: add a schema file numbered `02` or above
+Live check once it is deployed: add a schema file numbered `02` or above
 on the test domain, log in as an admin and see the chip on a page other than
 `/admin/`; apply it and see the chip go.
