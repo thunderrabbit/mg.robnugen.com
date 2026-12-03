@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: code_runs_on_php
 param: target
+deploys: agent
 ---
 Every PHP file in the site compiles on the site's target PHP and on the PHP
 the site is served on today. The code is deployed while the server still

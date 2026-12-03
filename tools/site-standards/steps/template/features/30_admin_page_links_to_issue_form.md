@@ -3,6 +3,7 @@ title: Add a link from admin page to make new issues for this project
 status: proven
 whose_move: agent
 check: admin_issue_link
+deploys: agent
 ---
 A site's issues are kept on mg, in the site's own project. Its admin page is
 where the admin already is when something needs writing down, so the page

@@ -3,6 +3,7 @@ title: Classes declare every property they use
 status: proven
 whose_move: agent
 check: no_dynamic_properties
+deploys: agent
 ---
 No class creates a property it doesn't declare. PHP 8.2 deprecates it, and
 PHP 9 makes it an error. PHPStan reports each one as "Access to an undefined

@@ -3,6 +3,7 @@ title: Composer installs for the PHP the server runs
 status: proven
 whose_move: agent
 check: composer_platform_pinned
+deploys: agent
 ---
 `composer.json` pins Composer's platform PHP (`config.platform.php`) to the
 PHP the site's server serves today, and `composer.lock` was resolved with

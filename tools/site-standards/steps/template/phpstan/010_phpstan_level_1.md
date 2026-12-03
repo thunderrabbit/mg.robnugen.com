@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: phpstan_level
 param: 1
+deploys: agent
 ---
 All of the site's code is held to PHPStan level 1 or above, no baseline hides
 a finding, and a run is clean.

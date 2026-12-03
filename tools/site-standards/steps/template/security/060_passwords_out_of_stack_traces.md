@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: security_sensitive_parameters
 model: sonnet
+deploys: agent
 ---
 A stack trace prints the arguments of every function on the stack. A password
 parameter marked `#[\SensitiveParameter]` is printed as

@@ -3,6 +3,7 @@ title: Every JavaScript library is written down
 status: proven
 whose_move: agent
 check: js_inventory
+deploys: agent
 ---
 The repo has a `JS_LIBRARIES.md` at its root that names every script the site
 loads from somewhere else: what it is, its exact version, where it is loaded

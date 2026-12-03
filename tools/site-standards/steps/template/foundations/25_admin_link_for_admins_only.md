@@ -3,6 +3,7 @@ title: The Admin Dashboard link is shown to admins only
 status: proven
 whose_move: agent
 check: admin_link_admins_only
+deploys: agent
 ---
 The home page lists `<a href="/admin/">Admin Dashboard</a>` to every logged-in
 user. The `/admin/` pages already refuse anyone who is not an admin, so this is

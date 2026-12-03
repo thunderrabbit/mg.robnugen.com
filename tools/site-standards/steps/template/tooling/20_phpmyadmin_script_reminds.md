@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: phpmyadmin_script_reminds
 model: haiku
+deploys: agent
 ---
 DreamHost retired phpMyAdmin in November 2026. A site's
 `phpmyadmin-open.sh` read the database password from the server and signed

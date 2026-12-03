@@ -3,6 +3,7 @@ title: Every third-party script names its exact version
 status: proven
 whose_move: agent
 check: js_pinned
+deploys: agent
 ---
 Every script loaded from another server names an exact version and carries an
 `integrity` hash, so the browser runs exactly the file that was tested. A copy

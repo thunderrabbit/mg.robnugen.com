@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: security_no_debug_parameter
 model: sonnet
+deploys: agent
 ---
 The home page answered `?debug=N` to anyone, logged in or not, by printing
 before the page. It did nothing useful, and the docs described a debug mode

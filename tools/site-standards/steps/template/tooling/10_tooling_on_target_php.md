@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: tooling_on_php
 param: target
+deploys: agent
 ---
 The site's checks run on the PHP the site is moving to, its `php_target` in
 standards-mcp's `repos.yaml` (8.5 for most sites; a site that can't jump yet

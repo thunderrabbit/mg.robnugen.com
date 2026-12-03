@@ -3,6 +3,7 @@ title: Tests are in Tests/, laid out for Codeception 5
 status: proven
 whose_move: agent
 check: codeception_layout
+deploys: agent
 ---
 Codeception 4 kept tests in lowercase `tests/`, with `tests/_support`,
 `tests/_data` and suites named `unit` and `acceptance`. Codeception 5 keeps

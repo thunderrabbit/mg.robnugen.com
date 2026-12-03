@@ -4,6 +4,7 @@ status: proven
 whose_move: agent
 check: security_path_boundary
 model: sonnet
+deploys: agent
 ---
 `str_starts_with($realTarget, $realBase)` is meant to ask "is this file inside
 that directory?". Without a separator after the base it also says yes to a

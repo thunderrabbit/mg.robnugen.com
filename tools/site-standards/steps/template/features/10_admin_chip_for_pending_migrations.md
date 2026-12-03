@@ -3,6 +3,7 @@ title: The Admin link counts pending migrations
 status: proven
 whose_move: agent
 check: admin_migrations_chip
+deploys: agent
 ---
 Schema files from `02` onward wait for an admin to apply them at
 `/admin/migrate_tables.php`, and nothing says so unless the admin opens

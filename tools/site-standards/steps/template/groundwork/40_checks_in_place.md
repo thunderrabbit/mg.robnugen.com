@@ -3,6 +3,7 @@ title: Checks in place (phpcs, PHPStan, unit tests)
 status: proven
 whose_move: agent
 check: checks_in_place
+deploys: agent
 ---
 The repo has a `phpcs.xml`, a PHPStan config (`phpstan.neon`, or one
 `phpstan-level-N.neon` per level), a Unit suite under `Tests/Unit/` and a

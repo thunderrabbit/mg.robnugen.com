@@ -3,6 +3,7 @@ title: A build, if there is one, can be repeated
 status: proven
 whose_move: agent
 check: js_build_reproducible
+deploys: agent
 ---
 A site with no `package.json` needs no build, and passes. A site with one has
 its lockfile committed, says which Node version builds it, and has a `build`

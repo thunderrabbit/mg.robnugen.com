@@ -3,6 +3,7 @@ title: PHPUnit tests run under Codeception
 status: proven
 whose_move: agent
 check: phpunit_under_codeception
+deploys: agent
 ---
 A site whose tests were written for PHPUnit alone (a `phpunit.xml`, a
 `tests/bootstrap.php`, `phpunit/phpunit` in `composer.json`) runs them under
