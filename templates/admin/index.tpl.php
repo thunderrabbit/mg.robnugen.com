@@ -37,6 +37,7 @@
     <ul>
         <li><a href="/admin/auth_log.php">View Authentication Log</a> - Monitor login activity and diagnose logout issues</li>
         <li><a href="/admin/notifications/">Notifications</a> - <?= (int) ($due_notifications ?? 0) ?> due; reminders for a later day are set here</li>
+        <li><a href="https://mg.robnugen.com/issues/create.php?project_id=1">Add an issue</a> - a new issue in this site's project on mg</li>
         <li><a href="/admin/dh/">DreamHost inventory</a> - Rob only: sites, PHP versions, certificates, registrations, users, databases</li>
     </ul>
 </div>
