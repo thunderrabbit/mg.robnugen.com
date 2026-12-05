@@ -40,6 +40,8 @@ first successful sweep.
 
 **FS servers.** A server serving any site of the `fs` standard (`site.sh
 sites`) is skipped by `sweep.sh`: its facts key forces `fs-deets.sh`, which
-takes no pairs and answers in `name: value` lines. `sweep_fs.sh <alias>` asks
-only `<alias>_facts`, never the full alias, and prints the facts as one JSON
-object with `ssh_alias` added.
+takes no pairs and answers in `name: value` lines. `sweep_fs.sh [--dry-run |
+--print] <alias>` asks only `<alias>_facts`, never the full alias, turns the
+lines into one JSON object with `ssh_alias` added, and streams it to
+`tools/import_fs_sweep.php`, which keeps the answer whole in `fs_sweeps` and
+proves the server's ssh login on the first one. `--print` only prints it.
