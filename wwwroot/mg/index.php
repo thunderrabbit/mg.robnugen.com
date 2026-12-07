@@ -14,10 +14,11 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Check URL for session key pattern: /mg/{session_key}
-$uri = \Field::string($_SERVER, 'REQUEST_URI');
+$uri = \Field::string($mla_request->server, 'REQUEST_URI');
 if (preg_match('#^/mg/([a-zA-Z0-9_-]{11})(?:\?.*)?$#', $uri, $matches)) {
     $session_key = $matches[1];
 
@@ -54,7 +55,7 @@ if (preg_match('#^/mg/([a-zA-Z0-9_-]{11})(?:\?.*)?$#', $uri, $matches)) {
 }
 
 // Check for todo_id in URL and verify ownership
-$todo_id = $_GET['todo_id'] ?? null;
+$todo_id = $mla_request->get['todo_id'] ?? null;
 if ($todo_id && $is_logged_in->isLoggedIn()) {
     $pdo = \Database\Base::getPDO($config); // Ensure PDO is available
     $todoHelper = new \ActivityTracking\Todo($pdo);
