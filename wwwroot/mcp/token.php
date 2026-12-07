@@ -67,16 +67,17 @@ include_once $matches[1] . '/prepend.php';
  * Set up by prepend.php.
  *
  * @var \Config\Settings $config
+ * @var \Mlaphp\Request $mla_request
  */
 
 // ── Parse request body ────────────────────────────────────────────────────────
 
-$content_type = \Field::string($_SERVER, 'CONTENT_TYPE');
+$content_type = \Field::string($mla_request->server, 'CONTENT_TYPE');
 if (str_contains($content_type, 'application/json')) {
     $body = \Field::jsonArray((string) file_get_contents('php://input'));
 } else {
     parse_str((string) file_get_contents('php://input'), $body);
-    $body = array_merge($body, $_POST);
+    $body = array_merge($body, $mla_request->post);
 }
 
 $grant_type = $body['grant_type'] ?? '';
@@ -164,7 +165,7 @@ if ($grant_type === 'authorization_code') {
     $client_secret = \Field::string($body, 'client_secret');
 
     // Also accept Basic auth header
-    $auth_header = \Field::string($_SERVER, 'HTTP_AUTHORIZATION');
+    $auth_header = \Field::string($mla_request->server, 'HTTP_AUTHORIZATION');
     if (preg_match('/^Basic\s+(.+)$/i', $auth_header, $m)) {
         $decoded = base64_decode($m[1], true);
         if ($decoded !== false && str_contains($decoded, ':')) {
