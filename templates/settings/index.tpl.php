@@ -46,7 +46,7 @@
     <div id="agent-panel-create" style="display: none;">
         <form action="/settings/" method="POST" class="mainForm">
             <input type="hidden" name="api_key_action" value="create_agent">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+            <?= $csrf->field() ?>
             <div class="PageRow noborder">
                 <label for="agent_name">Name:</label>
                 <div class="PageInput">
@@ -125,7 +125,7 @@
 
     <form action="/settings/" method="POST" class="mainForm" style="margin-bottom: 20px;">
         <input type="hidden" name="api_key_action" value="generate">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+        <?= $csrf->field() ?>
         <fieldset>
             <legend>Generate New Key</legend>
             <div class="PageRow noborder">
@@ -172,7 +172,7 @@
                         <form action="/settings/" method="POST" style="display:inline;">
                             <input type="hidden" name="api_key_action" value="assign_actor">
                             <input type="hidden" name="key_id" value="<?= (int)$key['key_id'] ?>">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                            <?= $csrf->field() ?>
                             <select name="aiu_id" onchange="this.form.submit();">
                                 <?php foreach ($actors as $a): ?>
                                 <option value="<?= (int)$a['aiu_id'] ?>" <?= ((int)$key['aiu_id'] === (int)$a['aiu_id']) ? 'selected' : '' ?>><?= htmlspecialchars($a['name']) ?></option>
@@ -186,7 +186,7 @@
                         <form action="/settings/" method="POST" style="display:inline;" onsubmit="return confirm('Revoke this key? Any agent using it will immediately lose access.');">
                             <input type="hidden" name="api_key_action" value="revoke">
                             <input type="hidden" name="key_id" value="<?= (int)$key['key_id'] ?>">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                            <?= $csrf->field() ?>
                             <input type="submit" value="Revoke" class="greyishBtn" style="background: var(--danger); color: var(--text-on-accent);">
                         </form>
                     </td>
