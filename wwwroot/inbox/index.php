@@ -13,11 +13,12 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Must be logged in
 if (!$is_logged_in->isLoggedIn()) {
-    $_SESSION['return_url'] = '/inbox/';
+    $mla_request->session['return_url'] = '/inbox/';
     header('Location: /login/');
     exit;
 }
@@ -50,19 +51,19 @@ $error_message   = '';
 $success_message = '';
 
 // Handle form POST: send a new message
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inbox_action'])) {
-    if ($_POST['inbox_action'] === 'send') {
-        $message   = trim(\Field::string($_POST, 'message'));
-        $priority  = trim(\Field::string($_POST, 'priority', 'normal'));
-        $show_date = trim(\Field::string($_POST, 'show_date'));
+if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->post['inbox_action'])) {
+    if ($mla_request->post['inbox_action'] === 'send') {
+        $message   = trim(\Field::string($mla_request->post, 'message'));
+        $priority  = trim(\Field::string($mla_request->post, 'priority', 'normal'));
+        $show_date = trim(\Field::string($mla_request->post, 'show_date'));
         $show_date = $show_date !== '' ? $show_date : null;
-        $sender_timezone = trim(\Field::string($_POST, 'sender_timezone'));
+        $sender_timezone = trim(\Field::string($mla_request->post, 'sender_timezone'));
         // Validate IANA timezone (see _inbox.php for rationale)
         if ($sender_timezone && !in_array($sender_timezone, \DateTimeZone::listIdentifiers())) {
             $sender_timezone = '';
         }
 
-        $is_ajax = !empty($_POST['ajax']);
+        $is_ajax = !empty($mla_request->post['ajax']);
 
         if ($message === '') {
             if ($is_ajax) {
@@ -79,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inbox_action'])) {
             }
             $error_message = 'Message exceeds 10,240 byte limit (' . strlen($message) . ' bytes).';
         } else {
-            $recipient_aiu = \Field::int($_POST, 'recipient_aiu') ?: null;
+            $recipient_aiu = \Field::int($mla_request->post, 'recipient_aiu') ?: null;
             if ($recipient_aiu === null && !$web_can_broadcast) {
                 if ($is_ajax) {
                     header('Content-Type: application/json');
@@ -106,14 +107,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inbox_action'])) {
                 $success_message = 'Message sent to agent inbox.';
             }
         }
-    } elseif ($_POST['inbox_action'] === 'edit') {
-        $message_id = \Field::int($_POST, 'message_id');
-        $message    = trim(\Field::string($_POST, 'message'));
-        $priority   = trim(\Field::string($_POST, 'priority'));
-        $recipient_aiu = \Field::int($_POST, 'recipient_aiu') ?: null;
-        $show_date  = trim(\Field::string($_POST, 'show_date'));
+    } elseif ($mla_request->post['inbox_action'] === 'edit') {
+        $message_id = \Field::int($mla_request->post, 'message_id');
+        $message    = trim(\Field::string($mla_request->post, 'message'));
+        $priority   = trim(\Field::string($mla_request->post, 'priority'));
+        $recipient_aiu = \Field::int($mla_request->post, 'recipient_aiu') ?: null;
+        $show_date  = trim(\Field::string($mla_request->post, 'show_date'));
         $show_date  = $show_date !== '' ? $show_date : null;
-        $is_ajax = !empty($_POST['ajax']);
+        $is_ajax = !empty($mla_request->post['ajax']);
 
         // Only messages actually switching TO broadcast need can_broadcast_inbox —
         // re-saving an already-broadcast message (editing text/priority/etc. while
@@ -148,14 +149,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inbox_action'])) {
             }
             $success_message = 'Message updated.';
         }
-    } elseif ($_POST['inbox_action'] === 'archive') {
-        $message_id = \Field::int($_POST, 'message_id');
+    } elseif ($mla_request->post['inbox_action'] === 'archive') {
+        $message_id = \Field::int($mla_request->post, 'message_id');
         if ($message_id > 0) {
             $inbox->archiveForOwner($message_id, $user_id);
             $success_message = 'Message archived.';
         }
-    } elseif ($_POST['inbox_action'] === 'delete') {
-        $message_id = \Field::int($_POST, 'message_id');
+    } elseif ($mla_request->post['inbox_action'] === 'delete') {
+        $message_id = \Field::int($mla_request->post, 'message_id');
         if ($message_id > 0) {
             $inbox->deleteForOwner($message_id, $user_id);
             $success_message = 'Message deleted.';
@@ -164,18 +165,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inbox_action'])) {
 }
 
 // Fetch messages with sort and filter controls
-$show_archived = isset($_GET['show_archived']);
-$show_future = isset($_GET['show_future']);
+$show_archived = isset($mla_request->get['show_archived']);
+$show_future = isset($mla_request->get['show_future']);
 // Field::string turns ?priority[]=x and other non-strings into the default,
 // which htmlspecialchars() in inbox_url() would otherwise 500 on.
-$filter_priority = \Field::string($_GET, 'priority');
-$filter_status = \Field::string($_GET, 'status');
-$sort_by = \Field::string($_GET, 'sort', 'id');
-$sort_dir = \Field::string($_GET, 'dir', 'desc') === 'asc' ? 'ASC' : 'DESC';
-$filter_to = \Field::string($_GET, 'to');      // 'me', 'broadcast', or '' (all)
-$filter_from = \Field::int($_GET, 'from');  // sender aiu_id or 0 (all)
+$filter_priority = \Field::string($mla_request->get, 'priority');
+$filter_status = \Field::string($mla_request->get, 'status');
+$sort_by = \Field::string($mla_request->get, 'sort', 'id');
+$sort_dir = \Field::string($mla_request->get, 'dir', 'desc') === 'asc' ? 'ASC' : 'DESC';
+$filter_to = \Field::string($mla_request->get, 'to');      // 'me', 'broadcast', or '' (all)
+$filter_from = \Field::int($mla_request->get, 'from');  // sender aiu_id or 0 (all)
 $per_page = 50;
-$current_page = max(1, \Field::int($_GET, 'page', 1));
+$current_page = max(1, \Field::int($mla_request->get, 'page', 1));
 
 if ($filter_status === 'archived') {
     // Filtering by the archived status shows archived ones whatever the checkbox says
@@ -209,7 +210,7 @@ $page->set('success_message', $success_message);
 $page->set('messages', $messages);
 $page->set('inbox_actors', $inbox_actors);
 $page->set('can_broadcast_inbox', $web_can_broadcast);
-$page->set('csrf_token', $_SESSION['csrf_token']);
+$page->set('csrf_token', $mla_request->session['csrf_token']);
 $page->set('show_archived', $show_archived);
 $page->set('show_future', $show_future);
 $page->set('filter_priority', $filter_priority);
