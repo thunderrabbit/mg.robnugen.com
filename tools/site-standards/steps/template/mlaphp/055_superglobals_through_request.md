@@ -1,6 +1,6 @@
 ---
 title: Superglobals are read through the Request object
-status: idea
+status: proven
 whose_move: agent
 check: mlaphp_superglobals_via_request
 deploys: agent
