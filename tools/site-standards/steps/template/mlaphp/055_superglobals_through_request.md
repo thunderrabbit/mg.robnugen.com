@@ -16,6 +16,11 @@ The check passes when no tracked PHP file outside `vendor/`, `Tests/` and
 `classes/Mlaphp/Request.php` names a superglobal or calls `filter_input()`
 or `filter_input_array()`.
 
+Not counted: a read above a script's own include of `prepend.php`. A script
+that answers before anything is loaded (a CORS preflight, a refused method)
+has no Request object yet and reads `$_SERVER` there. Keep such lines few,
+and put nothing above the include that could wait until after it.
+
 Not part of this step: the request body. A script that reads `php://input`
 (a JSON API) keeps doing so; the Request object does not carry the body.
 
