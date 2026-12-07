@@ -64,7 +64,7 @@ $csrf_exempt_scripts = [
     __DIR__ . '/wwwroot/mcp/index.php',
     __DIR__ . '/wwwroot/mcp/token.php',
 ];
-$running_script = realpath(\Field::string($_SERVER, 'SCRIPT_FILENAME'));
+$running_script = realpath(\Field::string($mla_request->server, 'SCRIPT_FILENAME'));
 $csrf_exempt = $running_script !== false
     && in_array($running_script, array_map(realpath(...), $csrf_exempt_scripts), true);
 if (!$csrf_exempt && !$csrfProtect->validateRequest()) {
@@ -99,7 +99,7 @@ $dbExistaroo = new \Database\DBExistaroo(
 
 $errors = $dbExistaroo->checkaroo();
 
-$uri_path = $_SERVER['REQUEST_URI'] ?? '';
+$uri_path = $mla_request->server['REQUEST_URI'] ?? '';
 
 if (
     !empty($errors)
