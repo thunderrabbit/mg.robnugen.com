@@ -36,13 +36,8 @@ $command = new \Issues\Images\ImageCommand(
     static fn (): \DateTimeImmutable => new \DateTimeImmutable(),
 );
 
-$arguments = [];
-foreach (array_slice(\Field::array($_SERVER, 'argv'), 1) as $argument) {
-    if (is_string($argument)) {
-        $arguments[] = $argument;
-    }
-}
-$result = $command->run($arguments);
+/** @var list<string> $argv PHP's own, on the command line */
+$result = $command->run(array_slice($argv, 1));
 
 foreach ($result->out as $line) {
     echo $line, "\n";
