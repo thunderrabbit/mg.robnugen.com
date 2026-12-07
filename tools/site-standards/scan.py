@@ -55,6 +55,8 @@ import server_facts  # noqa: E402
 STEPS_DIR = "tools/site-standards/steps/"
 CHECK_NAME = re.compile(r"\A[a-z0-9][a-z0-9_]*\Z")
 OUTCOMES = {0: "pass", 1: "fail", 2: "unknown"}
+# What a scan prints for each outcome: one width, so the column lines up.
+SHOWN = {"pass": "pass", "fail": "FAIL", "unknown": "????"}
 CHECK_TIMEOUT = 1800
 
 
@@ -344,7 +346,7 @@ def scan_site(site, files, work_root, env, tool_id=None, fresh=False, targets=No
         if param == "target":
             if php_target is None:
                 detail = "standards-mcp's repos.yaml gives this repo no php_target"
-                say(f"  {shortcode}: {name}: unknown ({detail})")
+                say(f"  {shortcode}: {SHOWN['unknown']} {name}: ({detail})")
                 results.append({"step": name, "outcome": "unknown", "detail": detail})
                 continue
             param = php_target
@@ -360,7 +362,7 @@ def scan_site(site, files, work_root, env, tool_id=None, fresh=False, targets=No
             outcome, detail = run_check(script, repo, param, site_env)
             if key is not None:
                 cache.record(key, commit, outcome, detail)
-        say(f"  {shortcode}: {name}: {outcome}" + (f" ({detail})" if detail else "") + note)
+        say(f"  {shortcode}: {SHOWN.get(outcome, '????')} {name}:" + (f" ({detail})" if detail else "") + note)
         results.append({"step": name, "outcome": outcome, "detail": detail})
     if cache is not None:
         cache.save(commit)
