@@ -12,6 +12,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -29,8 +30,8 @@ if ($verify === null) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $encrypted_problem = \Field::string($_POST, 'encrypted_problem');
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $encrypted_problem = \Field::string($mla_request->post, 'encrypted_problem');
     if ($encrypted_problem) {
         $dm_mp = new \Matrix\Problems($pdo)->addProblem($user_id, base64_decode($encrypted_problem));
         header("Location: /matrix/add_opposite.php?dm_mp=" . $dm_mp);

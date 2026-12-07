@@ -12,6 +12,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -22,7 +23,7 @@ if (!$is_logged_in->isLoggedIn()) {
 $user_id = $is_logged_in->loggedInID();
 $pdo = \Database\Base::getPDO($config);
 
-$dm_mo = \Field::int($_GET, 'dm_mo');
+$dm_mo = \Field::int($mla_request->get, 'dm_mo');
 if (!$dm_mo) {
     header("Location: /matrix/");
     exit;
@@ -37,12 +38,12 @@ if ($row === null) {
 
 $evidence = new \Matrix\Evidence($pdo);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $encrypted_evidence = \Field::string($_POST, 'encrypted_evidence');
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $encrypted_evidence = \Field::string($mla_request->post, 'encrypted_evidence');
     if ($encrypted_evidence) {
         $evidence->addEvidence($dm_mo, $user_id, base64_decode($encrypted_evidence));
 
-        $action = $_POST['action'] ?? 'done';
+        $action = $mla_request->post['action'] ?? 'done';
         if ($action === 'another') {
             header("Location: /matrix/add_evidence.php?dm_mo=" . $dm_mo);
         } else {
