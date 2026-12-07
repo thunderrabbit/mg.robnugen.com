@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 header('Content-Type: application/json');
@@ -48,7 +49,7 @@ if (!empty($session_key)) {
     }
 } else {
     // Fall back to ak_id from input or session
-    $ak_id = \Field::toInt($input['ak_id'] ?? $_SESSION['active_ak_id'] ?? 0);
+    $ak_id = \Field::toInt($input['ak_id'] ?? $mla_request->session['active_ak_id'] ?? 0);
 }
 
 $actual_sec = \Field::int($input, 'actual_sec');
@@ -95,7 +96,7 @@ try {
 
     if ($success) {
         // Clear session
-        unset($_SESSION['active_ak_id']);
+        unset($mla_request->session['active_ak_id']);
 
         http_response_code(200);
         echo json_encode([
