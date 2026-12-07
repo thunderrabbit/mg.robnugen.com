@@ -22,7 +22,7 @@ include_once $matches[1] . '/prepend.php';
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
-$domain = $browse->domain(\Field::int($_GET, 'dh_domain_id'));
+$domain = $browse->domain(\Field::int($mla_request->get, 'dh_domain_id'));
 if ($domain === null) {
     http_response_code(404);
     exit('No such domain.');

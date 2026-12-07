@@ -22,7 +22,7 @@ include_once $matches[1] . '/prepend.php';
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
-$user = $browse->user(\Field::int($_GET, 'dh_user_id'));
+$user = $browse->user(\Field::int($mla_request->get, 'dh_user_id'));
 if ($user === null) {
     http_response_code(404);
     exit('No such user.');

@@ -22,7 +22,7 @@ include_once $matches[1] . '/prepend.php';
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
-$filter = \Field::string($_GET, 'show');
+$filter = \Field::string($mla_request->get, 'show');
 \Inventory\AdminPage::render($config, $is_logged_in, $csrfProtect, $admin_count, 'admin/dh/users.tpl.php', 'DreamHost users', [
     'sweep' => $sweep,
     'filter' => $filter,

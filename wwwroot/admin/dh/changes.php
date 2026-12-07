@@ -22,7 +22,7 @@ include_once $matches[1] . '/prepend.php';
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
-$wanted = \Field::int($_GET, 'dh_sweep_id', $sweep['id'] ?? 0);
+$wanted = \Field::int($mla_request->get, 'dh_sweep_id', $sweep['id'] ?? 0);
 \Inventory\AdminPage::render($config, $is_logged_in, $csrfProtect, $admin_count, 'admin/dh/changes.tpl.php', 'DreamHost changes', [
     'sweep' => $sweep,
     'sweeps' => $browse->sweeps(),

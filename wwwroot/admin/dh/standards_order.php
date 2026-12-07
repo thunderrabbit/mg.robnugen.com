@@ -21,7 +21,7 @@ include_once $matches[1] . '/prepend.php';
 \Inventory\AdminPage::guard($is_logged_in, $mla_request);
 header('Content-Type: application/json');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'POST only']);
     exit;
