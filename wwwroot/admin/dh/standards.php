@@ -15,9 +15,10 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 $browse = new \Inventory\Browse($mla_database);
 
 \Inventory\AdminPage::render($config, $is_logged_in, $csrfProtect, $admin_count, 'admin/dh/standards.tpl.php', 'Site standards', [

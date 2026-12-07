@@ -13,9 +13,10 @@ include_once $matches[1] . '/prepend.php';
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \PDO $mla_database
+ * @var \Mlaphp\Request $mla_request
  */
 
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 
 // Records Rob's calls only; nothing here touches DreamHost. prepend.php has
 // already rejected any POST without the CSRF token.

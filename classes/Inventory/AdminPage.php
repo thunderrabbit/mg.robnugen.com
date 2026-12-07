@@ -14,10 +14,10 @@ final class AdminPage
     /**
      * Sends everyone but user 1 away and does not return for them.
      */
-    public static function guard(\Auth\IsLoggedIn $is_logged_in): void
+    public static function guard(\Auth\IsLoggedIn $is_logged_in, \Mlaphp\Request $request): void
     {
         if (!$is_logged_in->isLoggedIn()) {
-            $_SESSION['return_url'] = is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : '/admin/';
+            $request->session['return_url'] = \Field::string($request->server, 'REQUEST_URI', '/admin/');
             header('Location: /login/');
             exit;
         }
