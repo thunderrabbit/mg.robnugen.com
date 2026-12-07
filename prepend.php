@@ -136,8 +136,9 @@ $is_logged_in = new \Auth\IsLoggedIn(
     $config,
     new \Database\CookieRepository($mla_database),
     new \Auth\LoginThrottle($mla_database),
+    $mla_request,
 );
-$is_logged_in->resumeFromCookie($mla_request);
+$is_logged_in->resumeFromCookie();
 
 // What waits for an admin, drawn inside the menu's Admin link by every
 // Template: pending migrations plus due notifications (mg #851). The pending

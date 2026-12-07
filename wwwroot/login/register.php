@@ -126,8 +126,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $config,
         new \Database\CookieRepository($mla_database),
         new \Auth\LoginThrottle($mla_database),
+        $mla_request,
     );
-    $is_logged_in->resumeFromCookie($mla_request);
+    $is_logged_in->resumeFromCookie();
     $page = new \Template(config: $config, is_logged_in: $is_logged_in, csrf: $csrfProtect, admin_count: 0);
     $page->setTemplate("layout/welcome_base.tpl.php");
     $page->set("page_title", "Create Account - Meiso Gambare");
