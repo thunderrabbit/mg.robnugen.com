@@ -37,11 +37,12 @@ spl_autoload_register($autoloader->load(...));
 // naming the key, and a 500, which Stripe retries.
 $config = \Config\Loader::load($project_root);
 $pdo    = \Database\Base::getPDO($config);
+$mla_request = new \Mlaphp\Request();
 
 // ── Verify signature before reading payload ───────────────────────────────────
 
 $payload    = (string) file_get_contents('php://input');
-$sig_header = \Field::string($_SERVER, 'HTTP_STRIPE_SIGNATURE');
+$sig_header = \Field::string($mla_request->server, 'HTTP_STRIPE_SIGNATURE');
 
 if (!\Billing\StripeWebhook::verifySignature($payload, $sig_header, $config->stripe_webhook_secret)) {
     http_response_code(400);
