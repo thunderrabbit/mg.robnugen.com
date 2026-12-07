@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -27,7 +28,7 @@ if (!$is_logged_in->isAdmin() && !$is_logged_in->isPaid()) {
     header("Location: /?msg=upgrade_required");
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header("Location: /projects/");
     exit;
 }
@@ -45,14 +46,14 @@ if ($caller === null) {
 
 // Read the issue on its own, so a rejected body still knows where to go back to.
 try {
-    $issue_id = \Input\Input::positiveId($_POST, 'issue_id');
+    $issue_id = \Input\Input::positiveId($mla_request->post, 'issue_id');
 } catch (\Input\InvalidInput) {
     header("Location: /projects/?msg=issue_not_found");
     exit;
 }
 
 try {
-    $service->addComment($caller, \Issues\Command\AddComment::fromInput($_POST));
+    $service->addComment($caller, \Issues\Command\AddComment::fromInput($mla_request->post));
     header("Location: /issues/view.php?issue_id={$issue_id}#comments");
 } catch (\Input\InvalidInput) {
     // An empty or overlong body; the form's required and maxlength prevent both,

@@ -19,6 +19,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -42,7 +43,7 @@ if ($caller === null) {
 }
 
 try {
-    $project_id = \Input\Input::positiveId($_REQUEST, 'project_id');
+    $project_id = \Input\Input::positiveId($mla_request->request, 'project_id');
 } catch (\Input\InvalidInput) {
     header("Location: /projects/?msg=project_not_found");
     exit;
@@ -64,14 +65,14 @@ try {
 
 $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     try {
         $issue = $service->create($caller, \Issues\Command\CreateIssue::fromInput([
             'project_id'   => $project_id,
-            'title'        => $_POST['title'] ?? null,
-            'description'  => $_POST['description'] ?? null,
-            'priority'     => $_POST['priority'] ?? null,
-            'assignee_aiu' => $_POST['assignee_aiu'] ?? null,
+            'title'        => $mla_request->post['title'] ?? null,
+            'description'  => $mla_request->post['description'] ?? null,
+            'priority'     => $mla_request->post['priority'] ?? null,
+            'assignee_aiu' => $mla_request->post['assignee_aiu'] ?? null,
         ]));
         header("Location: /issues/view.php?issue_id={$issue->issueId}");
         exit;
@@ -98,17 +99,17 @@ $inner->set("assignee_choices", $assignee_choices);
 if ($error !== null) {
     $inner->set("error", $error);
 }
-if (isset($_POST['title'])) {
-    $inner->set("form_title", $_POST['title']);
+if (isset($mla_request->post['title'])) {
+    $inner->set("form_title", $mla_request->post['title']);
 }
-if (isset($_POST['description'])) {
-    $inner->set("form_description", $_POST['description']);
+if (isset($mla_request->post['description'])) {
+    $inner->set("form_description", $mla_request->post['description']);
 }
-if (isset($_POST['priority'])) {
-    $inner->set("form_priority", $_POST['priority']);
+if (isset($mla_request->post['priority'])) {
+    $inner->set("form_priority", $mla_request->post['priority']);
 }
-if (isset($_POST['assignee_aiu'])) {
-    $inner->set("form_assignee_aiu", $_POST['assignee_aiu']);
+if (isset($mla_request->post['assignee_aiu'])) {
+    $inner->set("form_assignee_aiu", $mla_request->post['assignee_aiu']);
 }
 
 $page->set("page_content", $inner->grabTheGoods());

@@ -22,6 +22,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 $not_found = static function (): never {
@@ -29,7 +30,7 @@ $not_found = static function (): never {
     exit;
 };
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'GET' && $mla_request->server['REQUEST_METHOD'] !== 'HEAD') {
     $not_found();
 }
 if (!$is_logged_in->isLoggedIn() || (!$is_logged_in->isAdmin() && !$is_logged_in->isPaid())) {
@@ -41,7 +42,7 @@ $user_id = $is_logged_in->loggedInID();
 // session so those requests don't queue behind each other's lock.
 session_write_close();
 
-$url_path = parse_url(\Field::string($_SERVER, 'REQUEST_URI'), PHP_URL_PATH);
+$url_path = parse_url(\Field::string($mla_request->server, 'REQUEST_URI'), PHP_URL_PATH);
 $path = is_string($url_path) ? \Issues\Images\ImagePath::fromUrlPath($url_path) : null;
 if ($path === null) {
     $not_found();
@@ -69,6 +70,6 @@ header('Cache-Control: private, max-age=86400');
 header('Content-Type: ' . $type->value);
 header('Content-Length: ' . filesize($file));
 header('Content-Disposition: inline; filename="' . $image->filename . '"');
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+if ($mla_request->server['REQUEST_METHOD'] === 'GET') {
     readfile($file);
 }

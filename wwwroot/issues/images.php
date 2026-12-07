@@ -19,6 +19,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -29,7 +30,7 @@ if (!$is_logged_in->isAdmin() && !$is_logged_in->isPaid()) {
     header("Location: /?msg=upgrade_required");
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header("Location: /projects/");
     exit;
 }
@@ -39,7 +40,7 @@ $caller   = new \Issues\PdoIssueStore($pdo)->humanCaller($is_logged_in->loggedIn
 $pictures = \Issues\Images\ImageService::forConfig($config, $pdo);
 
 try {
-    $issue_id = \Input\Input::positiveId($_POST, 'issue_id');
+    $issue_id = \Input\Input::positiveId($mla_request->post, 'issue_id');
 } catch (\Input\InvalidInput) {
     header("Location: /projects/?msg=issue_not_found");
     exit;
@@ -50,16 +51,16 @@ if ($caller === null || !$pictures->enabled()) {
 }
 
 try {
-    if (\Field::string($_POST, 'action') === 'remove') {
-        $pictures->unlink($caller, \Input\Input::positiveId($_POST, 'issue_image_id'), $issue_id);
+    if (\Field::string($mla_request->post, 'action') === 'remove') {
+        $pictures->unlink($caller, \Input\Input::positiveId($mla_request->post, 'issue_image_id'), $issue_id);
     } else {
         $posted = \Issues\Images\PostedFiles::read(
-            $_FILES['images'] ?? null,
+            $mla_request->files['images'] ?? null,
             \Issues\Images\PostedFiles::MAX_PER_POST,
             is_uploaded_file(...),
         );
         $results = $pictures->upload($caller, $issue_id, $posted->files, new \DateTimeImmutable());
-        $_SESSION[\Issues\Images\PostedFiles::SESSION_KEY] = [...$posted->notes, ...\Issues\Images\PostedFiles::notes($results)];
+        $mla_request->session[\Issues\Images\PostedFiles::SESSION_KEY] = [...$posted->notes, ...\Issues\Images\PostedFiles::notes($results)];
     }
     header("Location: /issues/view.php?issue_id={$issue_id}#images");
 } catch (\Input\InvalidInput) {
