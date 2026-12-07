@@ -28,6 +28,7 @@ declare(strict_types=1);
  * @var string $method
  * @var string $path
  * @var array<string, mixed> $auth_actor
+ * @var \Mlaphp\Request $mla_request
  */
 
 $sub = preg_replace('#^/repositories#', '', $path) ?: '/';
@@ -36,7 +37,7 @@ $is_admin_account = $method !== 'GET' && \Auth\AccountRole::isAdmin($pdo, $auth_
 // ── GET /repositories/list ───────────────────────────────────────────────────
 
 if ($method === 'GET' && $sub === '/list') {
-    $include_inactive = \Field::int($_GET, 'include_inactive');
+    $include_inactive = \Field::int($mla_request->get, 'include_inactive');
 
     $repositories = new \Issues\Repositories($pdo)->getRepositories($auth_user_id, $include_inactive !== 0);
 

@@ -37,6 +37,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $auth_actor
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 $sub        = preg_replace('#^/exterm#', '', $path) ?: '/';
@@ -46,7 +47,7 @@ $exterm     = new \Exterm\Items($pdo);
 // ── GET /exterm/list ──────────────────────────────────────────────────────────
 if ($sub === '/list' && $method === 'GET') {
     try {
-        $items = $exterm->listItems($auth_user_id, $caller_aiu, $_GET);
+        $items = $exterm->listItems($auth_user_id, $caller_aiu, $mla_request->get);
         echo json_encode($items);
     } catch (\Exterm\AccessException | \Exterm\NotFoundException | \Exterm\ValidationException $e) {
         \Exterm\ApiErrors::fromException($e);
@@ -56,7 +57,7 @@ if ($sub === '/list' && $method === 'GET') {
 
 // ── GET /exterm/get ───────────────────────────────────────────────────────────
 if ($sub === '/get' && $method === 'GET') {
-    $id = \Field::int($_GET, 'exterm_item_id');
+    $id = \Field::int($mla_request->get, 'exterm_item_id');
     if (!$id) {
         \Exterm\ApiErrors::send(400, "exterm_item_id is required");
     }
@@ -70,9 +71,9 @@ if ($sub === '/get' && $method === 'GET') {
 
 // ── GET /exterm/search ────────────────────────────────────────────────────────
 if ($sub === '/search' && $method === 'GET') {
-    $query      = trim(\Field::string($_GET, 'query'));
-    $project_id = \Field::intOrNull($_GET, 'project_id');
-    $limit      = \Field::int($_GET, 'limit', 20);
+    $query      = trim(\Field::string($mla_request->get, 'query'));
+    $project_id = \Field::intOrNull($mla_request->get, 'project_id');
+    $limit      = \Field::int($mla_request->get, 'limit', 20);
     try {
         echo json_encode($exterm->searchItems($auth_user_id, $caller_aiu, $query, $project_id, $limit));
     } catch (\Exterm\AccessException | \Exterm\NotFoundException | \Exterm\ValidationException $e) {

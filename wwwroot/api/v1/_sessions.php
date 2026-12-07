@@ -27,6 +27,7 @@ declare(strict_types=1);
  * @var \Auth\TodoGrants $todo_grants
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Permission: agent_inbox_user.can_read_sessions
@@ -60,12 +61,12 @@ $activityHelper = new \ActivityTracking\ActivityKai($pdo);
 // ── GET /sessions ─────────────────────────────────────────────────────────────
 
 if ($method === 'GET' && $ak_id === null && !$is_backfill) {
-    $from        = $_GET['from'] ?? null;
-    $to          = $_GET['to']   ?? null;
-    $activity_id = \Field::intOrNull($_GET, 'activity_id');
-    $is_active   = \Field::intOrNull($_GET, 'is_active');
-    $limit       = min(\Field::int($_GET, 'limit', 20), 50);
-    $offset      = max(\Field::int($_GET, 'offset'), 0);
+    $from        = $mla_request->get['from'] ?? null;
+    $to          = $mla_request->get['to']   ?? null;
+    $activity_id = \Field::intOrNull($mla_request->get, 'activity_id');
+    $is_active   = \Field::intOrNull($mla_request->get, 'is_active');
+    $limit       = min(\Field::int($mla_request->get, 'limit', 20), 50);
+    $offset      = max(\Field::int($mla_request->get, 'offset'), 0);
 
     $sessions = new \ActivityTracking\ActivityKai($pdo)->getFilteredSessions(
         $auth_user_id,

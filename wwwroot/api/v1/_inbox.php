@@ -45,6 +45,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $auth_actor
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 $sub = preg_replace('#^/inbox#', '', $path) ?: '/';
@@ -71,8 +72,8 @@ if ($method === 'GET' && $sub === '/list') {
     // ── List inbox messages ──────────────────────────────────────────────
     try {
         [$created_after, $created_before] = \Inbox\CreatedRange::window(
-            \Field::string($_GET, 'created_after'),
-            \Field::string($_GET, 'created_before'),
+            \Field::string($mla_request->get, 'created_after'),
+            \Field::string($mla_request->get, 'created_before'),
         );
     } catch (\InvalidArgumentException $e) {
         http_response_code(400);
@@ -80,11 +81,11 @@ if ($method === 'GET' && $sub === '/list') {
         exit;
     }
 
-    $status = trim(\Field::string($_GET, 'status'));   // pending | seen | done | (empty = all)
-    $limit  = max(1, min(100, \Field::int($_GET, 'limit', 50)));
-    $offset = max(0, \Field::int($_GET, 'offset'));
-    $include_sent = \Field::int($_GET, 'include_sent');
-    $filter_sender_aiu = \Field::int($_GET, 'sender_aiu');
+    $status = trim(\Field::string($mla_request->get, 'status'));   // pending | seen | done | (empty = all)
+    $limit  = max(1, min(100, \Field::int($mla_request->get, 'limit', 50)));
+    $offset = max(0, \Field::int($mla_request->get, 'offset'));
+    $include_sent = \Field::int($mla_request->get, 'include_sent');
+    $filter_sender_aiu = \Field::int($mla_request->get, 'sender_aiu');
 
     $caller_aiu = \Field::int($auth_actor, 'aiu_id');
 
@@ -102,10 +103,10 @@ if ($method === 'GET' && $sub === '/list') {
         $filter_sender_aiu,
         $created_after,
         $created_before,
-        \Field::int($_GET, 'include_archived') !== 0,
-        \Field::int($_GET, 'include_future') !== 0,
+        \Field::int($mla_request->get, 'include_archived') !== 0,
+        \Field::int($mla_request->get, 'include_future') !== 0,
         $status,
-        \Field::string($_GET, 'order', 'newest'),
+        \Field::string($mla_request->get, 'order', 'newest'),
         $limit,
         $offset
     );

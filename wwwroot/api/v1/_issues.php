@@ -59,6 +59,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $auth_actor
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 $sub = preg_replace('#^/issues#', '', $path) ?: '/';
@@ -105,10 +106,10 @@ if ($method === 'GET' && $sub === '/statuses') {
 // ─── GET /issues/list ────────────────────────────────────────────────────────
 
 if ($method === 'GET' && $sub === '/list') {
-    \Issues\Api::run(static function () use ($issue_service, $issue_caller): void {
+    \Issues\Api::run(static function () use ($issue_service, $issue_caller, $mla_request): void {
         echo json_encode(\Issues\Api::page(
             'issues',
-            $issue_service->listIssues($issue_caller, \Issues\Command\ListIssues::fromInput($_GET)),
+            $issue_service->listIssues($issue_caller, \Issues\Command\ListIssues::fromInput($mla_request->get)),
         ));
     });
     return;
@@ -117,8 +118,8 @@ if ($method === 'GET' && $sub === '/list') {
 // ─── GET /issues/get ─────────────────────────────────────────────────────────
 
 if ($method === 'GET' && $sub === '/get') {
-    \Issues\Api::run(static function () use ($issue_service, $issue_caller): void {
-        $view = $issue_service->view($issue_caller, \Input\Input::positiveId($_GET, 'issue_id'));
+    \Issues\Api::run(static function () use ($issue_service, $issue_caller, $mla_request): void {
+        $view = $issue_service->view($issue_caller, \Input\Input::positiveId($mla_request->get, 'issue_id'));
 
         echo json_encode([
             'issue' => $view->issue->jsonSerialize() + [
