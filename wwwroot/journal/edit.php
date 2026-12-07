@@ -25,9 +25,10 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
-$is_post = \Field::string($_SERVER, 'REQUEST_METHOD') === 'POST';
+$is_post = \Field::string($mla_request->server, 'REQUEST_METHOD') === 'POST';
 
 /**
  * Answer the page's script and stop.
@@ -51,7 +52,7 @@ if (!$is_logged_in->isLoggedIn() || !$is_logged_in->isAdmin()) {
 
 $user_id = $is_logged_in->loggedInID();
 $journal_files = new \Journal\Files(\Database\Base::getPDO($config));
-$jf_id = \Field::int($_GET, 'jf_id');
+$jf_id = \Field::int($mla_request->get, 'jf_id');
 $row = $journal_files->find($user_id, $jf_id);
 
 if ($row === null) {

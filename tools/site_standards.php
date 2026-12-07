@@ -25,13 +25,8 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../classes/Mlaphp/Autoloader.php';
 spl_autoload_register([new \Mlaphp\Autoloader(), 'load']);
 
-$given = $_SERVER['argv'] ?? [];
-$args = [];
-foreach (array_slice(is_array($given) ? $given : [], 1) as $arg) {
-    if (is_string($arg)) {
-        $args[] = $arg;
-    }
-}
+/** @var list<string> $argv PHP's own, on the command line */
+$args = array_slice($argv, 1);
 
 try {
     // Read the arguments before connecting, so a typo needs no database.

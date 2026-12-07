@@ -15,18 +15,19 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
-$type = \Field::string($_GET, 'type');
-$php = \Field::string($_GET, 'php');
+$type = \Field::string($mla_request->get, 'type');
+$php = \Field::string($mla_request->get, 'php');
 \Inventory\AdminPage::render($config, $is_logged_in, $csrfProtect, $admin_count, 'admin/dh/domains.tpl.php', 'DreamHost domains', [
     'sweep' => $sweep,
     'filter_type' => $type,
     'filter_php' => $php,
-    'filter_cert' => \Field::string($_GET, 'cert') === 'problem',
-    'domains' => $browse->domains($type === '' ? null : $type, $php === '' ? null : $php, \Field::string($_GET, 'cert') === 'problem'),
+    'filter_cert' => \Field::string($mla_request->get, 'cert') === 'problem',
+    'domains' => $browse->domains($type === '' ? null : $type, $php === '' ? null : $php, \Field::string($mla_request->get, 'cert') === 'problem'),
 ]);

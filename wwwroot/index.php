@@ -14,14 +14,15 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
-$debugLevel = \Field::int($_GET, 'debug');
+$debugLevel = \Field::int($mla_request->get, 'debug');
 if ($debugLevel > 0) {
     echo "<pre>Debug Level: $debugLevel</pre>";
 }
 
-$uri = parse_url(\Field::string($_SERVER, 'REQUEST_URI', '/'), PHP_URL_PATH);
+$uri = parse_url(\Field::string($mla_request->server, 'REQUEST_URI', '/'), PHP_URL_PATH);
 
 // Check if we're at the root
 if ($uri === '/' || $uri === '' || $uri === '/index.php') {
@@ -35,8 +36,8 @@ if ($uri === '/' || $uri === '' || $uri === '/index.php') {
         $inner_page = new \Template(config: $config, is_logged_in: $is_logged_in, csrf: $csrfProtect, admin_count: $admin_count);
         $inner_page->setTemplate("dashboard/paid_dashboard.tpl.php");
         $inner_page->set("is_admin", true);
-        if (isset($_GET['msg'])) {
-            $inner_page->set("msg", $_GET['msg']);
+        if (isset($mla_request->get['msg'])) {
+            $inner_page->set("msg", $mla_request->get['msg']);
         }
         $page->set("page_content", $inner_page->grabTheGoods());
 
@@ -52,8 +53,8 @@ if ($uri === '/' || $uri === '' || $uri === '/index.php') {
         $inner_page = new \Template(config: $config, is_logged_in: $is_logged_in, csrf: $csrfProtect, admin_count: $admin_count);
         $inner_page->setTemplate("dashboard/paid_dashboard.tpl.php");
         $inner_page->set("is_admin", false);
-        if (isset($_GET['msg'])) {
-            $inner_page->set("msg", $_GET['msg']);
+        if (isset($mla_request->get['msg'])) {
+            $inner_page->set("msg", $mla_request->get['msg']);
         }
         $page->set("page_content", $inner_page->grabTheGoods());
 

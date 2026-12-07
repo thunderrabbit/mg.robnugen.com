@@ -22,6 +22,7 @@ class IsLoggedIn
         private readonly \Config\Settings $di_config,
         private readonly \Database\CookieRepository $di_cookies,
         private readonly LoginThrottle $di_throttle,
+        private readonly \Mlaphp\Request $di_request,
     ) {
         // Set log file path to project root (parent of wwwroot)
         $this->log_file_path = $di_config->app_path . '/auth_log.txt';
@@ -40,19 +41,19 @@ class IsLoggedIn
      * It never looks at credentials: that is attemptPasswordLogin()'s job,
      * and only the login page calls that.
      */
-    public function resumeFromCookie(\Mlaphp\Request $mla_request): void
+    public function resumeFromCookie(): void
     {
-        $cookie = \Field::string($mla_request->cookie, $this->cookieName());
+        $cookie = \Field::string($this->di_request->cookie, $this->cookieName());
         if ($cookie === '') {
             return;
         }
 
         $found_user_id = $this->getUserIdForCookieInDatabase(
             cookie: $cookie,
-            user_agent: \Field::string($_SERVER, 'HTTP_USER_AGENT')
+            user_agent: \Field::string($this->di_request->server, 'HTTP_USER_AGENT')
         );
         if ($found_user_id <= 0) {
-            $current_ip = \Field::string($_SERVER, 'REMOTE_ADDR', 'unknown');
+            $current_ip = \Field::string($this->di_request->server, 'REMOTE_ADDR', 'unknown');
             $this->logAuth("user_id: N/A, IP: {$current_ip} - Cookie validation FAILED");
             $this->killCookie();
             return;
@@ -75,7 +76,7 @@ class IsLoggedIn
         string $username,
         #[\SensitiveParameter] string $password,
     ): LoginResult {
-        $current_ip = \Field::string($_SERVER, 'REMOTE_ADDR', 'unknown');
+        $current_ip = \Field::string($this->di_request->server, 'REMOTE_ADDR', 'unknown');
         // Only plain ASCII can name an account (Auth\Username). Anything else
         // is refused before the lookup, where the accent-insensitive collation
         // would match "ádmin" to "admin" under a throttle bucket of its own.
@@ -125,7 +126,9 @@ class IsLoggedIn
         // regenerate_id keeps the session data, so a CSRF token minted (or
         // fixated) before login would survive it. Drop it; prepend.php mints
         // a fresh one on the next request.
-        unset($_SESSION['csrf_token']);
+        if (isset($this->di_request->session)) {
+            unset($this->di_request->session['csrf_token']);
+        }
         $this->setAutoLoginCookie($user_id);
         $this->who_is_logged_in = $user_id;
         $this->setUsernameOfLoggedInID($user_id);
@@ -216,9 +219,9 @@ class IsLoggedIn
         $this->di_cookies->issue(
             user_id: $user_id,
             cookie_hash: hash('sha256', $cookie),
-            user_agent_md5: md5(\Field::string($_SERVER, 'HTTP_USER_AGENT')),
+            user_agent_md5: md5(\Field::string($this->di_request->server, 'HTTP_USER_AGENT')),
             lifetime_seconds: $this->di_config->cookie_lifetime,
-            user_agent: \Field::string($_SERVER, 'HTTP_USER_AGENT'),
+            user_agent: \Field::string($this->di_request->server, 'HTTP_USER_AGENT'),
         );
 
         $cookie_options = \Auth\CookieOptions::build(
@@ -294,7 +297,7 @@ class IsLoggedIn
         if ($user_id <= 0) {
             $refused = $this->di_cookies->whyRefused($cookie_hash, $user_agent_md5);
             $who = $refused['user_id'] > 0 ? (string) $refused['user_id'] : 'N/A';
-            $current_ip = \Field::string($_SERVER, 'REMOTE_ADDR', 'unknown');
+            $current_ip = \Field::string($this->di_request->server, 'REMOTE_ADDR', 'unknown');
             $this->logAuth("user_id: {$who}, IP: {$current_ip} - Cookie refused: {$refused['reason']}");
         }
         return $user_id;
@@ -368,7 +371,7 @@ class IsLoggedIn
      */
     private function presentedCookieHash(): ?string
     {
-        $presented = \Field::string($_COOKIE, $this->cookieName());
+        $presented = \Field::string($this->di_request->cookie, $this->cookieName());
         return $presented !== '' ? hash('sha256', $presented) : null;
     }
 

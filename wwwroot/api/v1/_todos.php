@@ -10,6 +10,7 @@
  * @var \Auth\TodoGrants $todo_grants
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 declare(strict_types=1);
@@ -55,7 +56,7 @@ if ($todos_path === '/granted') {
     }
 
     try {
-        $tz = new \DateTimeZone(\Field::string($_GET, 'timezone', 'UTC'));
+        $tz = new \DateTimeZone(\Field::string($mla_request->get, 'timezone', 'UTC'));
     } catch (\Exception) {
         http_response_code(400);
         echo json_encode(['error' => 'Invalid timezone']);
@@ -74,7 +75,7 @@ if ($todos_path === '/granted') {
         return;
     }
 
-    $timezone = \Field::string($_GET, 'timezone', 'UTC');
+    $timezone = \Field::string($mla_request->get, 'timezone', 'UTC');
 
     try {
         $tz = new \DateTimeZone($timezone);
@@ -710,8 +711,8 @@ if ($todos_path === '/granted') {
         return;
     }
 
-    $limit = min(\Field::int($_GET, 'limit', 20), 50);
-    $offset = max(\Field::int($_GET, 'offset'), 0);
+    $limit = min(\Field::int($mla_request->get, 'limit', 20), 50);
+    $offset = max(\Field::int($mla_request->get, 'offset'), 0);
     if ($limit < 1) {
         $limit = 20;
     }

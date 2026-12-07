@@ -15,6 +15,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -22,12 +23,12 @@ if (!$is_logged_in->isLoggedIn()) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header('Location: /billing/');
     exit;
 }
 
-$plan = $_POST['plan'] ?? '';
+$plan = $mla_request->post['plan'] ?? '';
 if (!in_array($plan, ['developer', 'growth'], true)) {
     header('Location: /billing/');
     exit;

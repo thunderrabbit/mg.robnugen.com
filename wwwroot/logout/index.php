@@ -14,12 +14,13 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Only a POST logs out: prepend.php checks its CSRF token, so another site
 // cannot sign someone out by linking or framing this URL. A GET (an old link
 // or bookmark) shows a one-button confirmation instead.
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     $is_logged_in->logout();
     header(header: "Location: /");
     exit;

@@ -15,11 +15,12 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Check if user is logged in
 if (!$is_logged_in->isLoggedIn()) {
-    $_SESSION['return_url'] = $_SERVER['REQUEST_URI'];
+    $mla_request->session['return_url'] = $mla_request->server['REQUEST_URI'];
     header("Location: /login/");
     exit;
 }
@@ -30,12 +31,12 @@ $success_message = '';
 $errors = [];
 
 // Handle form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     // Password Change Logic
-    if (isset($_POST['change_password_action'])) {
-        $current_password = \Input\PasswordField::read($_POST, 'current_password');
-        $new_password = \Input\PasswordField::read($_POST, 'new_password');
-        $confirm_password = \Input\PasswordField::read($_POST, 'confirm_password');
+    if (isset($mla_request->post['change_password_action'])) {
+        $current_password = \Input\PasswordField::read($mla_request->post, 'current_password');
+        $new_password = \Input\PasswordField::read($mla_request->post, 'new_password');
+        $confirm_password = \Input\PasswordField::read($mla_request->post, 'confirm_password');
 
         // Validate input
         if (empty($current_password)) {
@@ -64,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // must not buy unlimited guesses at the real password.
                 $throttle = new \Auth\LoginThrottle($mla_database);
                 $throttle_name = $is_logged_in->getLoggedInUsername();
-                $throttle_ip = \Field::string($_SERVER, 'REMOTE_ADDR', 'unknown');
+                $throttle_ip = \Field::string($mla_request->server, 'REMOTE_ADDR', 'unknown');
                 // admit() counts this guess before the password is checked,
                 // so parallel requests cannot all slip in under the limit.
                 if (!$throttle->admit($throttle_name, $throttle_ip)) {
@@ -97,9 +98,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Site Settings Logic
-    if (isset($_POST['update_settings_action'])) {
-        $site_title = trim(\Field::string($_POST, 'site_title'));
-        $site_subtitle = trim(\Field::string($_POST, 'site_subtitle'));
+    if (isset($mla_request->post['update_settings_action'])) {
+        $site_title = trim(\Field::string($mla_request->post, 'site_title'));
+        $site_subtitle = trim(\Field::string($mla_request->post, 'site_subtitle'));
         $user_id = $is_logged_in->loggedInID();
 
         // Check if settings exist for user

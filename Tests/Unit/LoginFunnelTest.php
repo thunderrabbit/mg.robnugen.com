@@ -79,6 +79,7 @@ class LoginFunnelTest extends Unit
             $config,
             new \Database\CookieRepository($this->pdo),
             new \Auth\LoginThrottle($this->pdo),
+            new \Mlaphp\Request(),
         );
     }
 
@@ -153,7 +154,7 @@ class LoginFunnelTest extends Unit
         $_COOKIE = ['__Host-mg_test' => 'tok-123'];
 
         $auth = $this->isLoggedIn();
-        $auth->resumeFromCookie(new \Mlaphp\Request());
+        $auth->resumeFromCookie();
 
         $this->assertTrue($auth->isLoggedIn());
         $this->assertSame(7, $auth->loggedInID());
@@ -166,7 +167,7 @@ class LoginFunnelTest extends Unit
         $_COOKIE = ['mg_test' => 'tok-123'];
 
         $auth = $this->isLoggedIn();
-        $auth->resumeFromCookie(new \Mlaphp\Request());
+        $auth->resumeFromCookie();
 
         $this->assertFalse($auth->isLoggedIn(), 'only the __Host- name is read');
     }
@@ -175,7 +176,7 @@ class LoginFunnelTest extends Unit
     {
         $_COOKIE = [];
         $auth = $this->isLoggedIn();
-        $auth->resumeFromCookie(new \Mlaphp\Request());
+        $auth->resumeFromCookie();
         $this->assertFalse($auth->isLoggedIn());
     }
 
@@ -243,7 +244,7 @@ class LoginFunnelTest extends Unit
         $_POST = ['username' => 'Alice', 'pass' => 'right horse'];
         $_COOKIE = [];
         $auth = $this->isLoggedIn();
-        $auth->resumeFromCookie(new \Mlaphp\Request());
+        $auth->resumeFromCookie();
         $_POST = [];
         $this->assertFalse($auth->isLoggedIn(), 'only /login/ checks passwords');
     }

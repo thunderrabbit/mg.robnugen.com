@@ -12,6 +12,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -30,8 +31,8 @@ if ($matrix_config->getCount($user_id) > 0) {
 }
 
 // Handle POST — save the passphrase verification blob
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $verify_blob = \Field::string($_POST, 'verify_blob');
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $verify_blob = \Field::string($mla_request->post, 'verify_blob');
     if ($verify_blob) {
         $matrix_config->addConfig($user_id, base64_decode($verify_blob));
         header("Location: /matrix/add_problem.php");

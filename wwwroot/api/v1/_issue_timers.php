@@ -21,15 +21,16 @@ declare(strict_types=1);
  * @var string $tsub
  * @var \Issues\IssueService $issue_service
  * @var \Issues\Caller $issue_caller
+ * @var \Mlaphp\Request $mla_request
  */
 
 // ─── GET /issues/timers/list ────────────────────────────────────────────────
 
 if ($method === 'GET' && $tsub === '/list') {
-    \Issues\Api::run(static function () use ($issue_service, $issue_caller): void {
+    \Issues\Api::run(static function () use ($issue_service, $issue_caller, $mla_request): void {
         echo json_encode(\Issues\Api::page(
             'timers',
-            $issue_service->timers($issue_caller, \Issues\Command\ListTimers::fromInput($_GET)),
+            $issue_service->timers($issue_caller, \Issues\Command\ListTimers::fromInput($mla_request->get)),
         ));
     });
     return;

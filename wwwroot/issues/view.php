@@ -20,6 +20,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -43,7 +44,7 @@ if ($caller === null) {
 }
 
 try {
-    $issue_id = \Input\Input::positiveId($_GET, 'issue_id');
+    $issue_id = \Input\Input::positiveId($mla_request->get, 'issue_id');
     $issue    = $service->detail($caller, $issue_id);
     // The page shows every comment it loads; no issue here is anywhere near 500.
     $comments = $service->comments($caller, $issue_id, new \Issues\Command\Paging(limit: 500))->items;
@@ -88,7 +89,7 @@ $inner_page->set("statuses", $service->statuses());
 
 // The Images card. What the last upload had to say is shown once.
 $pictures    = \Issues\Images\ImageService::forConfig($config, $pdo);
-$image_notes = \Issues\Images\PostedFiles::takeNotes($_SESSION);
+$image_notes = \Issues\Images\PostedFiles::takeNotes($mla_request->session);
 $image_strip = new \Template($config, $is_logged_in, $csrfProtect, $admin_count);
 $image_strip->setTemplate("issues/image_strip.tpl.php");
 $image_strip->set("images", $pictures->forIssue($caller, $issue_id));
@@ -99,8 +100,8 @@ $image_strip->set("max_files", \Issues\Images\PostedFiles::MAX_PER_POST);
 $image_strip->set("max_bytes", \Issues\Images\ImageCheck::MAX_BYTES);
 $inner_page->set("image_strip", $image_strip->grabTheGoods());
 
-if (isset($_GET['msg']) && is_string($_GET['msg'])) {
-    $inner_page->set("msg", $_GET['msg']);
+if (isset($mla_request->get['msg']) && is_string($mla_request->get['msg'])) {
+    $inner_page->set("msg", $mla_request->get['msg']);
 }
 
 $page->set("page_content", $inner_page->grabTheGoods());

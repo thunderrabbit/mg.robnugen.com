@@ -24,13 +24,14 @@ include_once $matches[1] . '/prepend.php';
  * Set up by prepend.php.
  *
  * @var \Config\Settings $config
+ * @var \Mlaphp\Request $mla_request
  */
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
-$raw_key = \Field::string($_SERVER, 'HTTP_X_API_KEY');
+$raw_key = \Field::string($mla_request->server, 'HTTP_X_API_KEY');
 $pdo = \Database\Base::getPDO($config);
-$bearer_token = new \Auth\BearerToken($pdo)->fromHeaders($_SERVER);
+$bearer_token = new \Auth\BearerToken($pdo)->fromHeaders($mla_request->server);
 if (empty($raw_key) && $bearer_token === null) {
     http_response_code(401);
     echo json_encode(['error' => 'Missing X-API-Key or Bearer token']);
@@ -80,8 +81,8 @@ if ($auth_token_id !== null && !$guards->isLimited($auth_actor)) {
 
 // ── Route parsing ─────────────────────────────────────────────────────────────
 
-$method    = \Field::string($_SERVER, 'REQUEST_METHOD');
-$uri_path  = (string) parse_url(\Field::string($_SERVER, 'REQUEST_URI'), PHP_URL_PATH);
+$method    = \Field::string($mla_request->server, 'REQUEST_METHOD');
+$uri_path  = (string) parse_url(\Field::string($mla_request->server, 'REQUEST_URI'), PHP_URL_PATH);
 $path      = rtrim(preg_replace('#^/api/v1#', '', $uri_path) ?? '', '/') ?: '/';
 
 // ── Limited actors (BG Bells, mg #801) ───────────────────────────────────────

@@ -17,12 +17,13 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 header('Content-Type: application/json');
 
 // Get session_key from query string
-$session_key = trim(\Field::string($_GET, 'session_key'));
+$session_key = trim(\Field::string($mla_request->get, 'session_key'));
 
 if (empty($session_key)) {
     http_response_code(400);

@@ -25,6 +25,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -37,7 +38,7 @@ $exterm  = new \Exterm\Items(\Database\Base::getPDO($config));
 
 $human_aiu = $exterm->humanAiu($user_id);
 
-$exterm_item_id = \Field::int($_GET, 'exterm_item_id');
+$exterm_item_id = \Field::int($mla_request->get, 'exterm_item_id');
 if (!$exterm_item_id) {
     header("Location: /exterm/");
     exit;
@@ -52,8 +53,8 @@ if (!$item) {
 
 // Handle delete POST action
 $error = null;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && \Field::int($item, 'can_write')) {
-    $action = $_POST['action'] ?? '';
+if ($mla_request->server['REQUEST_METHOD'] === 'POST' && \Field::int($item, 'can_write')) {
+    $action = $mla_request->post['action'] ?? '';
     if ($action === 'delete') {
         $exterm->removeItem($exterm_item_id);
         header("Location: /exterm/?project_id=" . \Field::int($item, 'project_id') . "&msg=deleted");
@@ -68,8 +69,8 @@ $page->set("page_title", htmlspecialchars(\Field::string($item, 'title')) . " â€
 $inner = new \Template($config, $is_logged_in, $csrfProtect, $admin_count);
 $inner->setTemplate("exterm/view.tpl.php");
 $inner->set("item", $item);
-if (isset($_GET['msg'])) {
-    $inner->set("msg", $_GET['msg']);
+if (isset($mla_request->get['msg'])) {
+    $inner->set("msg", $mla_request->get['msg']);
 }
 
 $page->set("page_content", $inner->grabTheGoods());

@@ -11,6 +11,7 @@
  * @var array<string, mixed> $auth_actor
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 declare(strict_types=1);
@@ -233,12 +234,12 @@ if ($emotions_path === '/vocab' || $emotions_path === '/') {
             echo json_encode(['error' => 'Failed to log event']);
         }
     } elseif ($method === 'GET') {
-        $q_my_id      = $_GET['my_id'] ?? null;
-        $q_session_id = $_GET['session_id'] ?? null;
-        $q_from       = $_GET['from'] ?? null;
-        $q_to         = $_GET['to'] ?? null;
-        $q_event_type = $_GET['event_type'] ?? null;
-        $q_limit      = min(\Field::int($_GET, 'limit', 50), 200);
+        $q_my_id      = $mla_request->get['my_id'] ?? null;
+        $q_session_id = $mla_request->get['session_id'] ?? null;
+        $q_from       = $mla_request->get['from'] ?? null;
+        $q_to         = $mla_request->get['to'] ?? null;
+        $q_event_type = $mla_request->get['event_type'] ?? null;
+        $q_limit      = min(\Field::int($mla_request->get, 'limit', 50), 200);
         if ($q_limit < 1) {
             $q_limit = 50;
         }
@@ -352,9 +353,9 @@ if ($emotions_path === '/vocab' || $emotions_path === '/') {
         return;
     }
 
-    $q_from  = $_GET['from'] ?? null;
-    $q_to    = $_GET['to'] ?? null;
-    $q_limit = min(\Field::int($_GET, 'limit', 20), 100);
+    $q_from  = $mla_request->get['from'] ?? null;
+    $q_to    = $mla_request->get['to'] ?? null;
+    $q_limit = min(\Field::int($mla_request->get, 'limit', 20), 100);
     if ($q_limit < 1) {
         $q_limit = 20;
     }

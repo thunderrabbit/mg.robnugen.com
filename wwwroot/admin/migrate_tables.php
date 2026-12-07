@@ -15,6 +15,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Database\DBExistaroo $dbExistaroo
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if ($is_logged_in->isLoggedIn() && $is_logged_in->isAdmin()) {
@@ -32,7 +33,7 @@ if ($is_logged_in->isLoggedIn() && $is_logged_in->isAdmin()) {
     $layout->echoToScreen();
     exit;
 } else {
-    $_SESSION['return_url'] = $_SERVER['REQUEST_URI'];
+    $mla_request->session['return_url'] = $mla_request->server['REQUEST_URI'];
     header(header: "Location: /login/");
     exit;
 }

@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 header('Content-Type: application/json');
@@ -29,8 +30,8 @@ if (!$is_logged_in->isLoggedIn()) {
 }
 
 // Get pagination parameters
-$limit = min(\Field::int($_GET, 'limit', 10), 50); // Max 50 per page
-$offset = max(\Field::int($_GET, 'offset'), 0);
+$limit = min(\Field::int($mla_request->get, 'limit', 10), 50); // Max 50 per page
+$offset = max(\Field::int($mla_request->get, 'offset'), 0);
 
 try {
     $pdo = \Database\Base::getPDO($config);

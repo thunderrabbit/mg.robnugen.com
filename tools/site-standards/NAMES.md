@@ -58,19 +58,6 @@ git, copies nothing with rsync or scp, and deploys to the site's server).
 The site's PHP suite that is safe to run against its test domain. Read by
 `suite_passes_on_php`.
 
-## Paths at a site's web root
-
-### `/_php_version.php`
-
-The site's answer to "which PHP serves you?": `PHP_VERSION` as plain text, to
-a request from the server's own loopback address only, 404 to anyone else.
-Not asked for by any step now (`web_php_version_readable` reads the server's package instead).
-
-Read by: nothing on EC2 any more; the sweep reads the Apache PHP package on
-the box instead, so a client site adds no probe file. mg keeps its own copy. The leading underscore keeps it out
-of the way of a site's own routes; `php_version` alone would also be a name
-`.gitignore`'s `php*` rule swallows in some sites.
-
 ## Trailers in commit messages
 
 ### `<Line>-has: <sha>`

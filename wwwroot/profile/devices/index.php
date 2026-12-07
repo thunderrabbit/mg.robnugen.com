@@ -14,10 +14,11 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
-    $_SESSION['return_url'] = $_SERVER['REQUEST_URI'];
+    $mla_request->session['return_url'] = $mla_request->server['REQUEST_URI'];
     header("Location: /login/");
     exit;
 }
@@ -26,10 +27,10 @@ $error_message = '';
 $success_message = '';
 
 // prepend.php has already rejected any POST without the CSRF token.
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $action = $mla_request->post['action'] ?? '';
     if ($action === 'revoke') {
-        $cookie_id = $_POST['cookie_id'] ?? '';
+        $cookie_id = $mla_request->post['cookie_id'] ?? '';
         if (is_string($cookie_id) && ctype_digit($cookie_id) && $is_logged_in->revokeDevice((int) $cookie_id)) {
             $success_message = "Signed that device out.";
         } else {
@@ -41,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'rename') {
         // Only this browser's own row: the form carries no device id, and
         // renameThisDevice() scopes to the cookie in hand (mg 0.57.0 review).
-        $name = \Auth\DeviceName::clean(\Field::string($_POST, 'device_name'));
+        $name = \Auth\DeviceName::clean(\Field::string($mla_request->post, 'device_name'));
         if (!$is_logged_in->renameThisDevice($name)) {
             $error_message = "Could not find this device to name it.";
         } elseif ($name === null) {
@@ -54,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ?rename=1 opens this device's rename form for a browser without JavaScript;
 // with it, clicking the name opens the form in place.
-$renaming = \Field::string($_GET, 'rename') !== '';
+$renaming = \Field::string($mla_request->get, 'rename') !== '';
 
 $page = new \Template(config: $config, is_logged_in: $is_logged_in, csrf: $csrfProtect, admin_count: $admin_count);
 $page->setTemplate("profile/devices.tpl.php");

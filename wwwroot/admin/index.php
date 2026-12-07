@@ -16,18 +16,19 @@ include_once $matches[1] . '/prepend.php';
  * @var \Database\DBExistaroo $dbExistaroo
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if ($is_logged_in->isLoggedIn() && $is_logged_in->isAdmin()) {
     // Handle alert dismiss POST actions
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $action = $_POST['action'] ?? '';
+    if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+        $action = $mla_request->post['action'] ?? '';
         if ($action === 'dismiss_alerts') {
             \Admin\OmgAlerts::dismissAll($mla_database);
             header('Location: /admin/');
             exit;
-        } elseif ($action === 'dismiss_alert' && !empty($_POST['omg_id'])) {
-            \Admin\OmgAlerts::dismissOne($mla_database, \Field::int($_POST, 'omg_id'));
+        } elseif ($action === 'dismiss_alert' && !empty($mla_request->post['omg_id'])) {
+            \Admin\OmgAlerts::dismissOne($mla_database, \Field::int($mla_request->post, 'omg_id'));
             header('Location: /admin/');
             exit;
         }
@@ -49,7 +50,7 @@ if ($is_logged_in->isLoggedIn() && $is_logged_in->isAdmin()) {
 
     $omg_alerts = \Admin\OmgAlerts::getUnread($mla_database);
     $page->set(name: "omg_alerts", value: $omg_alerts);
-    $page->set(name: "csrf_token", value: $_SESSION['csrf_token']);
+    $page->set(name: "csrf_token", value: $mla_request->session['csrf_token']);
 
     $inner = $page->grabTheGoods();
 
@@ -72,7 +73,7 @@ if ($is_logged_in->isLoggedIn() && $is_logged_in->isAdmin()) {
     }
 
     // Not logged in - save URL and redirect to login
-    $_SESSION['return_url'] = $_SERVER['REQUEST_URI'];
+    $mla_request->session['return_url'] = $mla_request->server['REQUEST_URI'];
     header(header: "Location: /login/");
     exit;
 }

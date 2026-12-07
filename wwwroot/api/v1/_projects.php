@@ -35,6 +35,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $auth_actor
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 $sub = preg_replace('#^/projects#', '', $path) ?: '/';
@@ -52,8 +53,8 @@ $project_service = new \Projects\ProjectService(
 // ─── GET /projects/list ─────────────────────────────────────────────────────
 
 if ($method === 'GET' && $sub === '/list') {
-    \Projects\Api::run(static function () use ($project_service, $project_caller): void {
-        $include_archived = isset($_GET['include_archived']) && \Input\Input::flag($_GET, 'include_archived');
+    \Projects\Api::run(static function () use ($project_service, $project_caller, $mla_request): void {
+        $include_archived = isset($mla_request->get['include_archived']) && \Input\Input::flag($mla_request->get, 'include_archived');
         echo json_encode(['projects' => $project_service->list($project_caller, $include_archived)]);
     });
     return;
@@ -62,8 +63,8 @@ if ($method === 'GET' && $sub === '/list') {
 // ─── GET /projects/get ──────────────────────────────────────────────────────
 
 if ($method === 'GET' && $sub === '/get') {
-    \Projects\Api::run(static function () use ($project_service, $project_caller): void {
-        $project_id = \Input\Input::positiveId($_GET, 'project_id');
+    \Projects\Api::run(static function () use ($project_service, $project_caller, $mla_request): void {
+        $project_id = \Input\Input::positiveId($mla_request->get, 'project_id');
         echo json_encode(['project' => $project_service->get($project_caller, $project_id)]);
     });
     return;
@@ -112,8 +113,8 @@ if ($method === 'DELETE' && $sub === '/delete') {
 // ─── GET /projects/members ──────────────────────────────────────────────────
 
 if ($method === 'GET' && $sub === '/members') {
-    \Projects\Api::run(static function () use ($project_service, $project_caller): void {
-        $project_id = \Input\Input::positiveId($_GET, 'project_id');
+    \Projects\Api::run(static function () use ($project_service, $project_caller, $mla_request): void {
+        $project_id = \Input\Input::positiveId($mla_request->get, 'project_id');
         echo json_encode(['members' => $project_service->members($project_caller, $project_id)]);
     });
     return;

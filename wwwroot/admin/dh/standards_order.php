@@ -12,15 +12,16 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \PDO $mla_database
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Saves a drop on the standards board: which sites now sit in each block it
 // touched, top first. prepend.php has already refused a POST without the
 // CSRF token, which the page sends as a header.
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 header('Content-Type: application/json');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'POST only']);
     exit;

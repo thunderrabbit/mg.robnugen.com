@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Authentication Check - Allow admins and paid users only
@@ -35,9 +36,9 @@ $pdo = \Database\Base::getPDO($config);
 $todoHelper = new \ActivityTracking\Todo($pdo);
 
 // Determine which todos to show based on query params
-$show_archived = isset($_GET['show_archived']);
-$show_only_archived = isset($_GET['show_only_archived']);
-$hide_past_completed = isset($_GET['hide_past_completed']);
+$show_archived = isset($mla_request->get['show_archived']);
+$show_only_archived = isset($mla_request->get['show_only_archived']);
+$hide_past_completed = isset($mla_request->get['hide_past_completed']);
 
 if ($show_only_archived) {
     $todos = $todoHelper->getArchivedTodos($user_id);

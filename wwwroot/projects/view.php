@@ -19,6 +19,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -35,7 +36,7 @@ $projects = new \Projects\ProjectService(new \Projects\PdoProjectStore($pdo));
 $issues   = new \Issues\IssueService(new \Issues\PdoIssueStore($pdo));
 $caller   = $projects->humanCaller($is_logged_in->loggedInID());
 
-$show_done = !empty($_GET['show_done']);
+$show_done = !empty($mla_request->get['show_done']);
 
 // Reading the page needs read access, like every other project read. Open
 // issues come newest activity first and done ones latest closed first; the
@@ -44,7 +45,7 @@ try {
     if ($caller === null) {
         throw new \Issues\AccessException('No human actor on this account');
     }
-    $project_id  = \Input\Input::positiveId($_GET, 'project_id');
+    $project_id  = \Input\Input::positiveId($mla_request->get, 'project_id');
     $project     = $projects->get($caller, $project_id)->project;
     $open_issues = $issues->board($caller, $project_id);
     $done_issues = $show_done ? $issues->board($caller, $project_id, done: true) : [];

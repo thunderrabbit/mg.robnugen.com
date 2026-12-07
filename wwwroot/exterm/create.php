@@ -26,6 +26,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -42,7 +43,7 @@ $exterm  = new \Exterm\Items(\Database\Base::getPDO($config));
 
 $human_aiu = $exterm->humanAiu($user_id);
 
-$project_id = \Field::int($_REQUEST, 'project_id');
+$project_id = \Field::int($mla_request->request, 'project_id');
 if ($project_id <= 0) {
     header("Location: /exterm/");
     exit;
@@ -63,9 +64,9 @@ $project_name = \Field::string($mem, 'name');
 
 $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = trim(\Field::string($_POST, 'title'));
-    $body  = trim(\Field::string($_POST, 'body')) ?: null;
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $title = trim(\Field::string($mla_request->post, 'title'));
+    $body  = trim(\Field::string($mla_request->post, 'body')) ?: null;
 
     if (!$title) {
         $error = "Title is required.";
@@ -90,8 +91,8 @@ if ($error !== null) {
     $inner->set("error", $error);
 }
 foreach (['title','body'] as $f) {
-    if (isset($_POST[$f])) {
-        $inner->set("form_{$f}", $_POST[$f]);
+    if (isset($mla_request->post[$f])) {
+        $inner->set("form_{$f}", $mla_request->post[$f]);
     }
 }
 

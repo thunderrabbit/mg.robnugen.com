@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 header('Content-Type: application/json');
@@ -90,7 +91,7 @@ try {
     );
 
     // Store ak_id in session for later
-    $_SESSION['active_ak_id'] = $ak_id;
+    $mla_request->session['active_ak_id'] = $ak_id;
 
     // Generate session key for admin and paid users
     $session_key = null;

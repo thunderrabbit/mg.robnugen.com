@@ -19,15 +19,16 @@ declare(strict_types=1);
  * @var string $xsub
  * @var \Issues\IssueService $issue_service
  * @var \Issues\Caller $issue_caller
+ * @var \Mlaphp\Request $mla_request
  */
 
 // ─── GET /issues/commits/list ───────────────────────────────────────────────
 
 if ($method === 'GET' && $xsub === '/list') {
-    \Issues\Api::run(static function () use ($issue_service, $issue_caller): void {
+    \Issues\Api::run(static function () use ($issue_service, $issue_caller, $mla_request): void {
         echo json_encode(\Issues\Api::page(
             'commits',
-            $issue_service->commits($issue_caller, \Issues\Command\ListCommits::fromInput($_GET)),
+            $issue_service->commits($issue_caller, \Issues\Command\ListCommits::fromInput($mla_request->get)),
         ));
     });
     return;

@@ -26,6 +26,7 @@ declare(strict_types=1);
  * @var int $auth_user_id
  * @var string $method
  * @var string $path
+ * @var \Mlaphp\Request $mla_request
  */
 
 if ($method !== 'GET') {
@@ -47,7 +48,7 @@ if ($auth_user_id !== 1) {
 }
 
 try {
-    $query = \Inventory\Standards\SiteQuery::parse($_GET);
+    $query = \Inventory\Standards\SiteQuery::parse($mla_request->get);
 } catch (\InvalidArgumentException $e) {
     http_response_code(400);
     echo json_encode(['error' => $e->getMessage()]);

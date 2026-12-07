@@ -15,9 +15,10 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
@@ -26,7 +27,7 @@ $marked = \Inventory\MarkedSummary::visible($allMarked, $sweep['swept_on'] ?? nu
 $isEmpty = static fn(array $row): bool => $row['size_bytes'] !== null && \Field::toInt($row['size_bytes']) === 0;
 $databases = $browse->databases($sweep['id'] ?? null, $sweep['previous_id'] ?? null);
 $emptyCount = count(array_filter($databases, $isEmpty));
-$emptyOnly = \Field::int($_GET, 'empty') === 1;
+$emptyOnly = \Field::int($mla_request->get, 'empty') === 1;
 
 \Inventory\AdminPage::render($config, $is_logged_in, $csrfProtect, $admin_count, 'admin/dh/databases.tpl.php', 'DreamHost databases', [
     'sweep' => $sweep,
@@ -36,6 +37,6 @@ $emptyOnly = \Field::int($_GET, 'empty') === 1;
     'marked_databases' => $marked,
     'older_confirmed' => count($allMarked) - count($marked),
     'marked_summary' => \Inventory\MarkedSummary::fromRows($marked),
-    'just_marked' => \Field::int($_GET, 'marked'),
-    'just_refused' => \Field::int($_GET, 'refused'),
+    'just_marked' => \Field::int($mla_request->get, 'marked'),
+    'just_refused' => \Field::int($mla_request->get, 'refused'),
 ]);

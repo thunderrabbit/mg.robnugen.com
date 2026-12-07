@@ -15,13 +15,14 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 $browse = new \Inventory\Browse($mla_database);
 $sweep = $browse->latestSweep();
 
-$domain = $browse->domain(\Field::int($_GET, 'dh_domain_id'));
+$domain = $browse->domain(\Field::int($mla_request->get, 'dh_domain_id'));
 if ($domain === null) {
     http_response_code(404);
     exit('No such domain.');

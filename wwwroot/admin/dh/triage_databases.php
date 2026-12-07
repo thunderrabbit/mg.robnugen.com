@@ -13,13 +13,14 @@ include_once $matches[1] . '/prepend.php';
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \PDO $mla_database
+ * @var \Mlaphp\Request $mla_request
  */
 
-\Inventory\AdminPage::guard($is_logged_in);
+\Inventory\AdminPage::guard($is_logged_in, $mla_request);
 
 // Records Rob's calls only; nothing here touches DreamHost. prepend.php has
 // already rejected any POST without the CSRF token.
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header('Location: /admin/dh/databases.php');
     exit;
 }
@@ -28,15 +29,15 @@ $browse = new \Inventory\Browse($mla_database);
 $triage = new \Inventory\DatabaseTriage($mla_database);
 $sweep = $browse->latestSweep();
 $ids = array_values(array_filter(
-    array_map(\Field::toInt(...), \Field::array($_POST, 'dh_database_id')),
+    array_map(\Field::toInt(...), \Field::array($mla_request->post, 'dh_database_id')),
     static fn(int $id): bool => $id > 0,
 ));
 $marked = 0;
 $refused = 0;
 
-if (\Field::string($_POST, 'action') === 'unmark' && count($ids) === 1) {
+if (\Field::string($mla_request->post, 'action') === 'unmark' && count($ids) === 1) {
     $triage->unmark($ids[0]);
-} elseif (\Field::string($_POST, 'action') === 'mark' && $sweep !== null) {
+} elseif (\Field::string($mla_request->post, 'action') === 'mark' && $sweep !== null) {
     $verdict = \Inventory\EmptyDatabaseRule::check($ids, $browse->sizesInSweep($ids, $sweep['id']));
     if ($verdict->accepted !== []) {
         $triage->markForDeletion($verdict->accepted, 'empty: 0 bytes in the sweep of ' . $sweep['swept_on']);

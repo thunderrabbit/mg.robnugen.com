@@ -25,16 +25,17 @@ declare(strict_types=1);
  * @var string $csub
  * @var \Issues\IssueService $issue_service
  * @var \Issues\Caller $issue_caller
+ * @var \Mlaphp\Request $mla_request
  */
 
 // ─── GET /issues/comments/list ──────────────────────────────────────────────
 
 if ($method === 'GET' && $csub === '/list') {
-    \Issues\Api::run(static function () use ($issue_service, $issue_caller): void {
+    \Issues\Api::run(static function () use ($issue_service, $issue_caller, $mla_request): void {
         echo json_encode(\Issues\Api::page('comments', $issue_service->comments(
             $issue_caller,
-            \Input\Input::positiveId($_GET, 'issue_id'),
-            \Issues\Command\Paging::fromInput($_GET, 100, 200),
+            \Input\Input::positiveId($mla_request->get, 'issue_id'),
+            \Issues\Command\Paging::fromInput($mla_request->get, 100, 200),
         )));
     });
     return;

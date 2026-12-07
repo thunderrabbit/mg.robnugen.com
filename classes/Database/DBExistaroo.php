@@ -28,9 +28,10 @@ class DBExistaroo
     }
 
     /**
+     * @param string $current_host the Host header of this request
      * @return list<string>
      */
-    public function checkaroo(): array
+    public function checkaroo(string $current_host): array
     {
         $errors = [];
 
@@ -48,7 +49,7 @@ class DBExistaroo
             return $errors;
         }
 
-        if (!$this->domainMatches()) {
+        if (!$this->domainMatches($current_host)) {
             $errors[] = "Domain mismatch: Current domain does not match configured domain '{$this->config->domain_name}'.";
             $errors[] = "Go fix the value of domain_name in site_config.php.";
             return $errors;
@@ -73,10 +74,9 @@ class DBExistaroo
             && !empty($this->config->dbName);
     }
 
-    private function domainMatches(): bool
+    private function domainMatches(string $current_host): bool
     {
-        $currentDomain = $_SERVER['HTTP_HOST'] ?? '';
-        return $currentDomain === $this->config->domain_name;
+        return $current_host === $this->config->domain_name;
     }
 
     /**

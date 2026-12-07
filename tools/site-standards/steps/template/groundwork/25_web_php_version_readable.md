@@ -15,8 +15,7 @@ serves-PHP steps read that.
 
 ## How to do it
 
-Nothing in the site. mg's own copy of `wwwroot/_php_version.php` is not needed
-elsewhere, and a site that wants one may add it, but no sweep asks for it.
+Nothing in the site: no sweep asks a site for a probe file.
 The step passes once a sweep has read a version for the site's hostname. A
 server that runs PHP through php-fpm gets no version until the sweep learns to
 read that.

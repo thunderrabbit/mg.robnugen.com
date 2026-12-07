@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Authentication Check - Allow admins and paid users only
@@ -35,7 +36,7 @@ $pdo = \Database\Base::getPDO($config);
 $todoHelper = new \ActivityTracking\Todo($pdo);
 
 // Pagination Logic
-$page_num = isset($_GET['page']) ? max(1, \Field::int($_GET, 'page')) : 1;
+$page_num = isset($mla_request->get['page']) ? max(1, \Field::int($mla_request->get, 'page')) : 1;
 $limit = 20;
 $offset = ($page_num - 1) * $limit;
 

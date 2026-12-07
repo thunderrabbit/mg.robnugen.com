@@ -12,6 +12,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -22,7 +23,7 @@ if (!$is_logged_in->isLoggedIn()) {
 $user_id = $is_logged_in->loggedInID();
 $pdo = \Database\Base::getPDO($config);
 
-$dm_mp = \Field::int($_GET, 'dm_mp');
+$dm_mp = \Field::int($mla_request->get, 'dm_mp');
 if (!$dm_mp) {
     header("Location: /matrix/");
     exit;
@@ -42,8 +43,8 @@ if ($opposites->getCountForProblem($dm_mp) > 0) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $encrypted_opposite = \Field::string($_POST, 'encrypted_opposite');
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $encrypted_opposite = \Field::string($mla_request->post, 'encrypted_opposite');
     if ($encrypted_opposite) {
         $dm_mo = $opposites->addOpposite($dm_mp, $user_id, base64_decode($encrypted_opposite));
         header("Location: /matrix/add_evidence.php?dm_mo=" . $dm_mo);

@@ -23,6 +23,7 @@ declare(strict_types=1);
  * @var ?int $auth_token_id
  * @var string $method
  * @var array<mixed> $auth_actor
+ * @var \Mlaphp\Request $mla_request
  */
 
 // ── Supervisor check ─────────────────────────────────────────────────────────
@@ -45,7 +46,7 @@ if (!$visibility->isSupervisor($caller_aiu)) {
 }
 
 // ── Sub-route parsing ────────────────────────────────────────────────────────
-$sub = preg_replace('#^/agents#', '', preg_replace('#^/api/v1#', '', rtrim((string) parse_url(\Field::string($_SERVER, 'REQUEST_URI'), PHP_URL_PATH), '/')) ?? '') ?: '';
+$sub = preg_replace('#^/agents#', '', preg_replace('#^/api/v1#', '', rtrim((string) parse_url(\Field::string($mla_request->server, 'REQUEST_URI'), PHP_URL_PATH), '/')) ?? '') ?: '';
 
 // ── GET /agents ──────────────────────────────────────────────────────────────
 

@@ -13,10 +13,11 @@ include_once $matches[1] . '/prepend.php';
  * @var \PDO $mla_database
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
-    $_SESSION['return_url'] = '/settings/';
+    $mla_request->session['return_url'] = '/settings/';
     header('Location: /login/');
     exit;
 }
@@ -26,28 +27,28 @@ $error_message   = '';
 $success_message = '';
 $new_api_key     = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_key_action'])) {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->post['api_key_action'])) {
     $apiKeyHelper = new \Auth\ApiKey($mla_database);
     $errors = [];
 
-    if ($_POST['api_key_action'] === 'generate') {
-        $label       = trim(\Field::string($_POST, 'api_key_label'));
-        $aiu_id      = \Field::int($_POST, 'aiu_id') ?: null;
+    if ($mla_request->post['api_key_action'] === 'generate') {
+        $label       = trim(\Field::string($mla_request->post, 'api_key_label'));
+        $aiu_id      = \Field::int($mla_request->post, 'aiu_id') ?: null;
         try {
             $new_api_key = $apiKeyHelper->generateKey($user_id, $label, $aiu_id);
             $success_message = 'API key generated. Copy it now — it will not be shown again.';
         } catch (\RuntimeException $e) {
             $errors[] = $e->getMessage();
         }
-    } elseif ($_POST['api_key_action'] === 'create_agent') {
-        $name = trim(\Field::string($_POST, 'agent_name'));
-        $description = trim(\Field::string($_POST, 'agent_description'));
+    } elseif ($mla_request->post['api_key_action'] === 'create_agent') {
+        $name = trim(\Field::string($mla_request->post, 'agent_name'));
+        $description = trim(\Field::string($mla_request->post, 'agent_description'));
         if ($name === '') {
             $errors[] = 'Agent name is required.';
         } else {
             $perms = [];
             foreach (['can_read_inbox','can_write_inbox','can_read_todos','can_write_todos','can_read_sessions','can_write_sessions','can_read_emotions','can_write_emotions','can_ping_phone'] as $p) {
-                $perms[$p] = isset($_POST[$p]) ? 1 : 0;
+                $perms[$p] = isset($mla_request->post[$p]) ? 1 : 0;
             }
             // Pings go to Rob's own phone, so only an admin may grant them.
             if (!$is_logged_in->isAdmin()) {
@@ -63,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_key_action'])) {
             $visibility->addOwnRow($new_aiu_id);
 
             // Create send-to visibility rows for selected actors
-            $send_to = \Field::array($_POST, 'can_send_to');
+            $send_to = \Field::array($mla_request->post, 'can_send_to');
             if (!empty($send_to)) {
                 foreach ($send_to as $peer_aiu_id) {
                     $peer_aiu_id = \Field::toInt($peer_aiu_id);
@@ -79,24 +80,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['api_key_action'])) {
 
             $success_message = "Agent '$name' created (ID: $new_aiu_id).";
         }
-    } elseif ($_POST['api_key_action'] === 'assign_actor') {
-        $key_id = \Field::int($_POST, 'key_id');
-        $aiu_id = \Field::int($_POST, 'aiu_id');
+    } elseif ($mla_request->post['api_key_action'] === 'assign_actor') {
+        $key_id = \Field::int($mla_request->post, 'key_id');
+        $aiu_id = \Field::int($mla_request->post, 'aiu_id');
         if ($key_id > 0 && $aiu_id > 0 && !$apiKeyHelper->aiuBelongsToUser($aiu_id, $user_id)) {
             $errors[] = 'That agent is not one of yours.';
         } elseif ($key_id > 0 && $aiu_id > 0) {
             $apiKeyHelper->assignActor($key_id, $user_id, $aiu_id);
             $success_message = 'Actor assigned to key.';
         }
-    } elseif ($_POST['api_key_action'] === 'revoke_connection') {
-        $token_id = \Field::int($_POST, 'token_id');
+    } elseif ($mla_request->post['api_key_action'] === 'revoke_connection') {
+        $token_id = \Field::int($mla_request->post, 'token_id');
         if ($token_id > 0 && new \Auth\ConnectedApps($mla_database)->revoke($user_id, $token_id)) {
             $success_message = 'Connection revoked. That app must be authorized again.';
         } else {
             $errors[] = 'Could not revoke that connection.';
         }
-    } elseif ($_POST['api_key_action'] === 'revoke') {
-        $key_id = \Field::int($_POST, 'key_id');
+    } elseif ($mla_request->post['api_key_action'] === 'revoke') {
+        $key_id = \Field::int($mla_request->post, 'key_id');
         if ($key_id > 0 && $apiKeyHelper->revokeKey($key_id, $user_id)) {
             $success_message = 'API key revoked.';
         } else {
