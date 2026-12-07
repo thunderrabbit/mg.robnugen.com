@@ -15,6 +15,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -25,7 +26,7 @@ if (!$is_logged_in->isAdmin() && !$is_logged_in->isPaid()) {
     header("Location: /?msg=upgrade_required");
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header("Location: /projects/");
     exit;
 }
@@ -34,8 +35,8 @@ $projects = new \Projects\ProjectService(new \Projects\PdoProjectStore(\Database
 $caller   = $projects->humanCaller($is_logged_in->loggedInID());
 
 try {
-    $project_id = \Input\Input::positiveId($_POST, 'project_id');
-    $member_aiu = \Input\Input::positiveId($_POST, 'member_aiu');
+    $project_id = \Input\Input::positiveId($mla_request->post, 'project_id');
+    $member_aiu = \Input\Input::positiveId($mla_request->post, 'member_aiu');
     if ($caller === null) {
         throw new \Issues\AccessException('No human actor on this account');
     }

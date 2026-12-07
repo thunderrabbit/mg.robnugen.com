@@ -15,6 +15,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -25,7 +26,7 @@ if (!$is_logged_in->isAdmin() && !$is_logged_in->isPaid()) {
     header("Location: /?msg=upgrade_required");
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header("Location: /projects/");
     exit;
 }
@@ -35,10 +36,10 @@ $caller   = $projects->humanCaller($is_logged_in->loggedInID());
 
 try {
     $changes = \Projects\Command\UpdateMember::fromInput([
-        'project_id' => $_POST['project_id'] ?? null,
-        'member_aiu' => $_POST['member_aiu'] ?? null,
-        'can_read'   => !empty($_POST['can_read']),
-        'can_write'  => !empty($_POST['can_write']),
+        'project_id' => $mla_request->post['project_id'] ?? null,
+        'member_aiu' => $mla_request->post['member_aiu'] ?? null,
+        'can_read'   => !empty($mla_request->post['can_read']),
+        'can_write'  => !empty($mla_request->post['can_write']),
     ]);
     if ($caller === null) {
         throw new \Issues\AccessException('No human actor on this account');

@@ -18,6 +18,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -33,7 +34,7 @@ $projects = new \Projects\ProjectService(new \Projects\PdoProjectStore(\Database
 $caller   = $projects->humanCaller($is_logged_in->loggedInID());
 
 try {
-    $project_id = \Input\Input::positiveId($_REQUEST, 'project_id');
+    $project_id = \Input\Input::positiveId($mla_request->request, 'project_id');
     if ($caller === null) {
         throw new \Issues\NotFoundException('No human actor on this account');
     }
@@ -45,9 +46,9 @@ try {
 
 $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     $submitted = [];
-    foreach ((array)($_POST['member_aiu'] ?? []) as $raw) {
+    foreach ((array)($mla_request->post['member_aiu'] ?? []) as $raw) {
         try {
             $submitted[] = \Input\Input::positiveId(['member_aiu' => $raw], 'member_aiu');
         } catch (\Input\InvalidInput) {
@@ -65,8 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $projects->addMember($caller, new \Projects\Command\AddMember(
                     projectId: $project_id,
                     memberAiu: $member_aiu,
-                    canRead: !empty($_POST['can_read']),
-                    canWrite: !empty($_POST['can_write']),
+                    canRead: !empty($mla_request->post['can_read']),
+                    canWrite: !empty($mla_request->post['can_write']),
                 ));
                 $added++;
             } catch (\Issues\ValidationException | \Issues\ConflictException) {

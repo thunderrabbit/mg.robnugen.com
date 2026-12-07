@@ -18,6 +18,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Auth gate — admin or paid only
@@ -43,8 +44,8 @@ $page->set("page_title", "Projects - Meiso Gambare");
 $inner_page = new \Template($config, $is_logged_in, $csrfProtect, $admin_count);
 $inner_page->setTemplate("projects/index.tpl.php");
 $inner_page->set("projects", $summaries);
-if (isset($_GET['msg'])) {
-    $inner_page->set("msg", $_GET['msg']);
+if (isset($mla_request->get['msg'])) {
+    $inner_page->set("msg", $mla_request->get['msg']);
 }
 
 $page->set("page_content", $inner_page->grabTheGoods());

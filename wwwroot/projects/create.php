@@ -19,6 +19,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -35,12 +36,12 @@ $caller   = $projects->humanCaller($is_logged_in->loggedInID());
 
 $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     if ($caller === null) {
         $error = "Your account has no human actor configured; contact admin.";
     } else {
         try {
-            $project = $projects->create($caller, \Projects\Command\CreateProject::fromInput($_POST));
+            $project = $projects->create($caller, \Projects\Command\CreateProject::fromInput($mla_request->post));
             header("Location: /projects/view.php?project_id={$project->projectId}");
             exit;
         } catch (\Input\InvalidInput $e) {
@@ -60,11 +61,11 @@ $inner->setTemplate("projects/create.tpl.php");
 if ($error !== null) {
     $inner->set("error", $error);
 }
-if (isset($_POST['name'])) {
-    $inner->set("form_name", $_POST['name']);
+if (isset($mla_request->post['name'])) {
+    $inner->set("form_name", $mla_request->post['name']);
 }
-if (isset($_POST['description'])) {
-    $inner->set("form_description", $_POST['description']);
+if (isset($mla_request->post['description'])) {
+    $inner->set("form_description", $mla_request->post['description']);
 }
 
 $page->set("page_content", $inner->grabTheGoods());
