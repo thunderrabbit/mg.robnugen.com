@@ -97,7 +97,7 @@ $dbExistaroo = new \Database\DBExistaroo(
     pdo: $mla_database,
 );
 
-$errors = $dbExistaroo->checkaroo();
+$errors = $dbExistaroo->checkaroo(\Field::string($mla_request->server, 'HTTP_HOST'));
 
 $uri_path = $mla_request->server['REQUEST_URI'] ?? '';
 
