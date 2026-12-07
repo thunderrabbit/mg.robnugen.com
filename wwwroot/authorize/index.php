@@ -41,11 +41,12 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Must be logged in to authorize
 if (!$is_logged_in->isLoggedIn()) {
-    $return = urlencode('https://' . \Field::string($_SERVER, 'HTTP_HOST') . \Field::string($_SERVER, 'REQUEST_URI'));
+    $return = urlencode('https://' . \Field::string($mla_request->server, 'HTTP_HOST') . \Field::string($mla_request->server, 'REQUEST_URI'));
     header("Location: /login/?next={$return}");
     exit;
 }
@@ -55,12 +56,12 @@ $pdo     = \Database\Base::getPDO($config);
 
 // ── Read OAuth params ─────────────────────────────────────────────────────────
 
-$response_type          = \Field::string($_REQUEST, 'response_type');
-$client_id              = \Field::string($_REQUEST, 'client_id');
-$redirect_uri           = \Field::string($_REQUEST, 'redirect_uri');
-$code_challenge         = \Field::string($_REQUEST, 'code_challenge');
-$code_challenge_method  = \Field::string($_REQUEST, 'code_challenge_method');
-$state                  = \Field::string($_REQUEST, 'state');
+$response_type          = \Field::string($mla_request->request, 'response_type');
+$client_id              = \Field::string($mla_request->request, 'client_id');
+$redirect_uri           = \Field::string($mla_request->request, 'redirect_uri');
+$code_challenge         = \Field::string($mla_request->request, 'code_challenge');
+$code_challenge_method  = \Field::string($mla_request->request, 'code_challenge_method');
+$state                  = \Field::string($mla_request->request, 'state');
 
 // Validate required params; show a plain error (don't redirect — redirect_uri may be bad)
 $oauth_error = null;
@@ -108,7 +109,7 @@ if ($pinned_name !== null) {
 
 // ── GET: skip the form if this client+redirect was already approved ──────────
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && $client_id !== '' && \Auth\OAuthClients::remembersConsent($client_id)) {
+if ($mla_request->server['REQUEST_METHOD'] === 'GET' && $client_id !== '' && \Auth\OAuthClients::remembersConsent($client_id)) {
     $remembered_aiu = new \Auth\ClientConsents($pdo)->rememberedAiuOf($user_id, $client_id, $redirect_uri);
 
     if ($remembered_aiu !== null) {
@@ -118,8 +119,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $client_id !== '' && \Auth\OAuthClie
 
 // ── POST: issue code, remember consent, and redirect ──────────────────────────
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pinned_aiu !== null) {
-    if (\Field::string($_POST, 'decision') === 'allow') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST' && $pinned_aiu !== null) {
+    if (\Field::string($mla_request->post, 'decision') === 'allow') {
         \Auth\AuthCode::issueAndRedirect($pdo, $pinned_aiu, $user_id, $code_challenge, $redirect_uri, $state);
     }
     // $redirect_uri already passed OAuthClients::redirectAllowed above.
@@ -128,8 +129,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pinned_aiu !== null) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $chosen_aiu = \Field::int($_POST, 'aiu_id');
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $chosen_aiu = \Field::int($mla_request->post, 'aiu_id');
 
     // Verify chosen aiu belongs to this user
     $valid = array_any($agent_choices, fn(array $a): bool => \Field::int($a, 'aiu_id') === $chosen_aiu);
