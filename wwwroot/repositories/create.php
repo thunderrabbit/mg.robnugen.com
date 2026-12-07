@@ -19,6 +19,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -37,13 +38,13 @@ $has_human = new \Auth\Actors($pdo)->hasHumanActor($user_id);
 
 $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     if (!$has_human) {
         $error = "Your account has no human actor configured; contact admin.";
     } else {
-        $name           = trim(\Field::string($_POST, 'name'));
-        $url            = trim(\Field::string($_POST, 'url'));
-        $default_branch = trim(\Field::string($_POST, 'default_branch')) ?: 'main';
+        $name           = trim(\Field::string($mla_request->post, 'name'));
+        $url            = trim(\Field::string($mla_request->post, 'url'));
+        $default_branch = trim(\Field::string($mla_request->post, 'default_branch')) ?: 'main';
 
         if ($name === '') {
             $error = "Name is required.";
@@ -76,14 +77,14 @@ $inner->set("has_human", $has_human);
 if ($error !== null) {
     $inner->set("error", $error);
 }
-if (isset($_POST['name'])) {
-    $inner->set("form_name", $_POST['name']);
+if (isset($mla_request->post['name'])) {
+    $inner->set("form_name", $mla_request->post['name']);
 }
-if (isset($_POST['url'])) {
-    $inner->set("form_url", $_POST['url']);
+if (isset($mla_request->post['url'])) {
+    $inner->set("form_url", $mla_request->post['url']);
 }
-if (isset($_POST['default_branch'])) {
-    $inner->set("form_default_branch", $_POST['default_branch']);
+if (isset($mla_request->post['default_branch'])) {
+    $inner->set("form_default_branch", $mla_request->post['default_branch']);
 }
 
 $page->set("page_content", $inner->grabTheGoods());

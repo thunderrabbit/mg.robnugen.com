@@ -18,6 +18,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -32,7 +33,7 @@ if (!$is_logged_in->isAdmin() && !$is_logged_in->isPaid()) {
 $user_id = $is_logged_in->loggedInID();
 $pdo = \Database\Base::getPDO($config);
 
-$include_inactive = !empty($_GET['include_inactive']);
+$include_inactive = !empty($mla_request->get['include_inactive']);
 $repositories = new \Issues\Repositories($pdo)->getRepositories($user_id, $include_inactive);
 
 $page = new \Template($config, $is_logged_in, $csrfProtect, $admin_count);
@@ -43,8 +44,8 @@ $inner_page = new \Template($config, $is_logged_in, $csrfProtect, $admin_count);
 $inner_page->setTemplate("repositories/index.tpl.php");
 $inner_page->set("repositories", $repositories);
 $inner_page->set("include_inactive", $include_inactive);
-if (isset($_GET['msg'])) {
-    $inner_page->set("msg", $_GET['msg']);
+if (isset($mla_request->get['msg'])) {
+    $inner_page->set("msg", $mla_request->get['msg']);
 }
 
 $page->set("page_content", $inner_page->grabTheGoods());
