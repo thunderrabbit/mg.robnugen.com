@@ -23,6 +23,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -35,7 +36,7 @@ $exterm  = new \Exterm\Items(\Database\Base::getPDO($config));
 
 $human_aiu = $exterm->humanAiu($user_id);
 
-$exterm_item_id = \Field::int($_REQUEST, 'exterm_item_id');
+$exterm_item_id = \Field::int($mla_request->request, 'exterm_item_id');
 if (!$exterm_item_id) {
     header("Location: /exterm/");
     exit;
@@ -54,9 +55,9 @@ if (!\Field::int($item, 'can_write')) {
 
 $error = null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $new_title = trim(\Field::string($_POST, 'title'));
-    $new_body  = trim(\Field::string($_POST, 'body')) ?: null;
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $new_title = trim(\Field::string($mla_request->post, 'title'));
+    $new_body  = trim(\Field::string($mla_request->post, 'body')) ?: null;
 
     if (!$new_title) {
         $error = "Title is required.";

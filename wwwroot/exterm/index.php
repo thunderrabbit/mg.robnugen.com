@@ -26,6 +26,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -43,7 +44,7 @@ $exterm  = new \Exterm\Items(\Database\Base::getPDO($config));
 // Get projects the user owns (for the project picker)
 $projects = $exterm->ownedProjects($user_id);
 
-$project_id   = \Field::int($_GET, 'project_id');
+$project_id   = \Field::int($mla_request->get, 'project_id');
 
 $items        = [];
 $project_name = '';
@@ -66,8 +67,8 @@ $inner->set("projects", $projects);
 $inner->set("project_id", $project_id);
 $inner->set("project_name", $project_name);
 $inner->set("items", $items);
-if (isset($_GET['msg'])) {
-    $inner->set("msg", $_GET['msg']);
+if (isset($mla_request->get['msg'])) {
+    $inner->set("msg", $mla_request->get['msg']);
 }
 
 $page->set("page_content", $inner->grabTheGoods());
