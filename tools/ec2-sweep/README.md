@@ -37,3 +37,11 @@ a facts host, `sweep.sh` and the scanner use the full `<alias>` as before;
 `tools/import_ec2_sweep.php` on mg, which opens and closes `ec2_domain_states`
 the way the DreamHost importer does and proves the server's ssh login on the
 first successful sweep.
+
+**FS servers.** A server serving any site of the `fs` standard (`site.sh
+sites`) is skipped by `sweep.sh`: its facts key forces `fs-deets.sh`, which
+takes no pairs and answers in `name: value` lines. `sweep_fs.sh [--dry-run |
+--print] <alias>` asks only `<alias>_facts`, never the full alias, turns the
+lines into one JSON object with `ssh_alias` added, and streams it to
+`tools/import_fs_sweep.php`, which keeps the answer whole in `fs_sweeps` and
+proves the server's ssh login on the first one. `--print` only prints it.

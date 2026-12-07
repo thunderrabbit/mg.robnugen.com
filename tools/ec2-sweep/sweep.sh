@@ -18,6 +18,10 @@
 # "{" counts. Without that host, or if it gives no document, the full <alias>
 # runs the installed copy of deets.sh as before.
 #
+# FS servers are skipped: a server serving any site of the fs standard (from
+# site.sh sites) answers only tools/ec2-sweep/sweep_fs.sh, through a facts
+# key that takes no pairs.
+#
 # Overrides for testing: SWEEP_SSH (default ssh -o BatchMode=yes
 # -o ConnectTimeout=15), SWEEP_SITE_CMD (default site.sh beside the scanner),
 # SWEEP_IMPORT_CMD (default the importer over ssh mg).
@@ -40,6 +44,15 @@ import_cmd="${SWEEP_IMPORT_CMD:-ssh mg '/usr/local/php85/bin/php ~/mg.robnugen.c
 read -r -a ssh_cmd <<< "${SWEEP_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=15}"
 
 servers="$($site_cmd ec2-servers)" || { echo "Could not get the server list from mg." >&2; exit 1; }
+# Without the sites, an FS server cannot be told apart, so stop rather than
+# send it pairs.
+sites="$($site_cmd sites)" || { echo "Could not get the site list from mg." >&2; exit 1; }
+fs_aliases="$(python3 -I -B -c '
+import json, sys
+for s in json.load(sys.stdin):
+    if s.get("standard") == "fs" and (s.get("server") or {}).get("ssh_alias"):
+        print(s["server"]["ssh_alias"])
+' <<< "$sites")"
 # One line per server: alias, then hostname=directory pairs, tab-separated.
 lines="$(python3 -I -B -c '
 import json, sys
@@ -55,6 +68,9 @@ while IFS=$'\t' read -r alias_ pairs_tsv; do
     printf '%s\n' "${only[@]}" | grep -qxF -- "$alias_" || continue
   fi
   seen=$((seen + 1))
+  if [ -n "$fs_aliases" ] && grep -qxF -- "$alias_" <<< "$fs_aliases"; then
+    echo "$alias_: an FS server; skipped (use tools/ec2-sweep/sweep_fs.sh $alias_)" >&2; continue
+  fi
   IFS=$'\t' read -r -a pairs <<< "$pairs_tsv"
   if [ ${#pairs[@]} -eq 0 ]; then
     echo "$alias_: no hostnames entered; nothing to sweep" >&2; continue
