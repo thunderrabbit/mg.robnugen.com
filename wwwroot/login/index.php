@@ -19,7 +19,7 @@ include_once $matches[1] . '/prepend.php';
 
 // This page is the ONLY place credentials are checked.
 $login_error = '';
-if (!$is_logged_in->isLoggedIn() && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if (!$is_logged_in->isLoggedIn() && $mla_request->server['REQUEST_METHOD'] === 'POST') {
     $username = trim(\Field::string($mla_request->post, 'username'));
     $password = \Input\PasswordField::read($mla_request->post, 'pass');
 
@@ -45,9 +45,9 @@ if (!$is_logged_in->isLoggedIn() && $_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($is_logged_in->isLoggedIn()) {
     // We logged in.. yay!
     // Check if there's a return URL saved
-    if (isset($_SESSION['return_url'])) {
-        $return_url = \Field::string($_SESSION, 'return_url');
-        unset($_SESSION['return_url']); // Clear it
+    if (isset($mla_request->session['return_url'])) {
+        $return_url = \Field::string($mla_request->session, 'return_url');
+        unset($mla_request->session['return_url']); // Clear it
         // Only allow safe relative paths (must start with / but not //)
         if (!preg_match('#^/[^/]#', $return_url)) {
             $return_url = '/';
@@ -69,7 +69,7 @@ if ($is_logged_in->isLoggedIn()) {
     $inner_page->setTemplate("login/login_content.tpl.php");
 
     // Check if user just registered
-    $show_success = isset($_GET['registered']) && $_GET['registered'] === '1';
+    $show_success = isset($mla_request->get['registered']) && $mla_request->get['registered'] === '1';
     $inner_page->set("show_success_message", $show_success);
     $inner_page->set("login_error", $login_error);
 

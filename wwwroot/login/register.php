@@ -50,7 +50,7 @@ $dbExistaroo = new \Database\DBExistaroo(
 
 $creating_admin_user = !$dbExistaroo->firstUserExistBool();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$csrfProtect->validateRequest()) {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST' && !$csrfProtect->validateRequest()) {
     http_response_code(403);
     echo "<h1>Request rejected</h1>"
         . "<p>The form's security token was missing or has expired. "
@@ -58,11 +58,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$csrfProtect->validateRequest()) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     // handle form submission...
     $mla_database = \Database\Base::getPDO($config);
-    $username = trim(\Field::string($_POST, 'username'));
-    $password = \Input\PasswordField::read($_POST, 'pass');
+    $username = trim(\Field::string($mla_request->post, 'username'));
+    $password = \Input\PasswordField::read($mla_request->post, 'pass');
 
     // Validate input
     $errors = [];
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $signup_throttle = new \Auth\SignupThrottle($mla_database);
-    $signup_ip = \Field::string($_SERVER, 'REMOTE_ADDR');
+    $signup_ip = \Field::string($mla_request->server, 'REMOTE_ADDR');
     // admit() counts this signup before the account is made, so a burst of
     // parallel signups cannot all slip in under the limit.
     if (empty($errors) && !$signup_throttle->admit($signup_ip)) {
