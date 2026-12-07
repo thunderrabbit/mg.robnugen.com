@@ -25,10 +25,11 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
-    $_SESSION['return_url'] = '/admin/notifications/';
+    $mla_request->session['return_url'] = '/admin/notifications/';
     header('Location: /login/');
     exit;
 }
@@ -47,10 +48,10 @@ $said = [
     'reminded' => \Admin\RemindResult::Added->says(),
 ];
 
-$is_post = \Field::string($_SERVER, 'REQUEST_METHOD') === 'POST';
+$is_post = \Field::string($mla_request->server, 'REQUEST_METHOD') === 'POST';
 
-if ($is_post && ($_POST['do'] ?? '') === 'complete') {
-    $id = $_POST['notification_id'] ?? '';
+if ($is_post && ($mla_request->post['do'] ?? '') === 'complete') {
+    $id = $mla_request->post['notification_id'] ?? '';
     $id = is_string($id) && ctype_digit($id) ? (int) $id : 0;
     $done = $notifications->complete($id, $is_logged_in->loggedInID()) ? 'completed' : 'gone';
     header('Location: /admin/notifications/?done=' . $done, true, 303);
@@ -61,9 +62,9 @@ if ($is_post && ($_POST['do'] ?? '') === 'complete') {
 $form = ['date' => '', 'message' => '', 'link' => ''];
 $refused = '';
 
-if ($is_post && ($_POST['do'] ?? '') === 'remind') {
+if ($is_post && ($mla_request->post['do'] ?? '') === 'remind') {
     foreach (array_keys($form) as $field) {
-        $typed = $_POST[$field] ?? '';
+        $typed = $mla_request->post[$field] ?? '';
         $form[$field] = is_string($typed) ? $typed : '';
     }
     $result = $notifications->remind($form['date'], $form['message'], $form['link']);
@@ -74,7 +75,7 @@ if ($is_post && ($_POST['do'] ?? '') === 'remind') {
     $refused = $result->says();
 }
 
-$done = $_GET['done'] ?? '';
+$done = $mla_request->get['done'] ?? '';
 
 $page = new \Template(config: $config, is_logged_in: $is_logged_in, csrf: $csrfProtect, admin_count: $admin_count);
 $page->setTemplate("admin/notifications.tpl.php");
