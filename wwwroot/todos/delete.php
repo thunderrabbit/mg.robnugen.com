@@ -15,6 +15,7 @@ include_once $matches[1] . '/prepend.php';
  *
  * @var \Config\Settings $config
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Authentication Check - Allow admins and paid users only
@@ -36,11 +37,11 @@ $todoHelper = new \ActivityTracking\Todo($pdo);
 // Only a POST changes anything: prepend.php checks its CSRF token, which a
 // link or an image on another site cannot carry. A GET (an old bookmark,
 // say) just goes back to the list.
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] !== 'POST') {
     header("Location: /todos/");
     exit;
 }
-$todo_id = \Field::intOrNull($_POST, 'todo_id');
+$todo_id = \Field::intOrNull($mla_request->post, 'todo_id');
 
 if (!$todo_id) {
     header("Location: /todos/?msg=invalid_todo");
@@ -51,7 +52,7 @@ if (!$todo_id) {
 $success = $todoHelper->hardDeleteTodo($todo_id, $user_id);
 
 // Check if this is an AJAX request
-$isAjax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower(\Field::string($_SERVER, 'HTTP_X_REQUESTED_WITH')) == 'xmlhttprequest');
+$isAjax = (!empty($mla_request->server['HTTP_X_REQUESTED_WITH']) && strtolower(\Field::string($mla_request->server, 'HTTP_X_REQUESTED_WITH')) == 'xmlhttprequest');
 
 if ($isAjax) {
     header('Content-Type: application/json');

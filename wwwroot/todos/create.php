@@ -17,6 +17,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Authentication Check - Allow admins and paid users only
@@ -42,7 +43,7 @@ $todoHelper = new \ActivityTracking\Todo($pdo);
 $activityHelper = new \ActivityTracking\Activity($pdo);
 
 // Check for Edit Mode
-$todo_id = \Field::intOrNull($_REQUEST, 'todo_id');
+$todo_id = \Field::intOrNull($mla_request->request, 'todo_id');
 $todo_data = null;
 $page_title = "Create New Todo - Meiso Gambare";
 $btn_text = "Create Todo";
@@ -71,8 +72,8 @@ if ($todo_id) {
 }
 
 // Handle POST Submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = trim(\Field::string($_POST, 'title'));
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
+    $title = trim(\Field::string($mla_request->post, 'title'));
 
     if (empty($title)) {
         $error = "Title is required";
@@ -80,28 +81,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $data = [
             'user_id' => $user_id,
             'title' => $title,
-            'description' => trim(\Field::string($_POST, 'description')),
-            'is_timer' => isset($_POST['is_timer']) ? 1 : 0,
-            'is_counter' => isset($_POST['is_counter']) ? 1 : 0,
-            'target_count' => \Field::int($_POST, 'target_count', 1),
-            'target_duration_seconds' => !empty($_POST['target_duration_seconds']) ? \Field::int($_POST, 'target_duration_seconds') : null,
-            'activity_id' => !empty($_POST['activity_id']) ? \Field::int($_POST, 'activity_id') : null,
-            'do_time' => !empty($_POST['do_time']) ? $_POST['do_time'] : null,
-            'due_date' => !empty($_POST['due_date']) ? $_POST['due_date'] : null,
+            'description' => trim(\Field::string($mla_request->post, 'description')),
+            'is_timer' => isset($mla_request->post['is_timer']) ? 1 : 0,
+            'is_counter' => isset($mla_request->post['is_counter']) ? 1 : 0,
+            'target_count' => \Field::int($mla_request->post, 'target_count', 1),
+            'target_duration_seconds' => !empty($mla_request->post['target_duration_seconds']) ? \Field::int($mla_request->post, 'target_duration_seconds') : null,
+            'activity_id' => !empty($mla_request->post['activity_id']) ? \Field::int($mla_request->post, 'activity_id') : null,
+            'do_time' => !empty($mla_request->post['do_time']) ? $mla_request->post['do_time'] : null,
+            'due_date' => !empty($mla_request->post['due_date']) ? $mla_request->post['due_date'] : null,
             'is_active' => 1
         ];
 
         // Handle Days of Week (Recurrence)
-        if (!empty($_POST['do_days']) && is_array($_POST['do_days'])) {
-            $data['do_days'] = implode(',', array_map(\Field::toString(...), $_POST['do_days']));
+        if (!empty($mla_request->post['do_days']) && is_array($mla_request->post['do_days'])) {
+            $data['do_days'] = implode(',', array_map(\Field::toString(...), $mla_request->post['do_days']));
         } else {
             $data['do_days'] = null; // Explicitly clear if empty
         }
 
         // Handle Dates of Month (Recurrence)
-        if (!empty($_POST['do_dates'])) {
+        if (!empty($mla_request->post['do_dates'])) {
             // Clean up and validate integers
-            $dates = array_map(trim(...), explode(',', \Field::string($_POST, 'do_dates')));
+            $dates = array_map(trim(...), explode(',', \Field::string($mla_request->post, 'do_dates')));
             $clean_dates = [];
             foreach ($dates as $d) {
                 if (is_numeric($d) && $d >= 1 && $d <= 31) {
@@ -118,8 +119,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Handle Days Between (Interval Recurrence)
-        if (!empty($_POST['do_every_n_days'])) {
-            $n = \Field::int($_POST, 'do_every_n_days');
+        if (!empty($mla_request->post['do_every_n_days'])) {
+            $n = \Field::int($mla_request->post, 'do_every_n_days');
             if ($n >= 1) {
                 $data['do_every_n_days'] = $n;
             }
