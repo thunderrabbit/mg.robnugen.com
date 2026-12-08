@@ -284,10 +284,12 @@ final readonly class SiteStore
     /**
      * What the scanner on Lemur 13 needs to know about each site: where its
      * checkout is, which server to ask what is deployed (or why there is
-     * none to ask), the branch it is preparing, if any, and the mg project
-     * that holds its issues, which one check compares a site's admin page to.
+     * none to ask), the branch it is preparing, if any, the mg project that
+     * holds its issues, which one check compares a site's admin page to, and
+     * the steps it has a NAh issue on (NahSteps), which the scanner prints as
+     * passed without running their checks.
      *
-     * @return list<array{shortcode: string, standard: string, checkout_path: ?string, server: ?array{ssh_alias: string, directory: string, domain: ?string}, server_problem: ?string, php_current: ?string, test: ?array{domain: string, php_version: ?string, ssh_alias: ?string, directory: ?string}, upgrade_branch: ?string, project_id: ?int}>
+     * @return list<array{shortcode: string, standard: string, checkout_path: ?string, server: ?array{ssh_alias: string, directory: string, domain: ?string}, server_problem: ?string, php_current: ?string, test: ?array{domain: string, php_version: ?string, ssh_alias: ?string, directory: ?string}, upgrade_branch: ?string, project_id: ?int, nah: list<array{step: string, issue_id: int}>}>
      */
     public function forScanner(): array
     {
@@ -327,6 +329,25 @@ final readonly class SiteStore
                 'ssh_alias' => RowValue::stringOrNull($row, 'ssh_alias'),
                 'php_version' => RowValue::stringOrNull($row, 'php_version'),
             ];
+        }
+
+        // Every NAh issue that could be a site note, by project, in one query.
+        $nahIssues = [];
+        $nahRows = $this->rows(
+            "SELECT i.project_id, i.issue_id, i.title, s.slug, s.label
+               FROM issues i JOIN issue_statuses s ON s.status_id = i.status_id
+              WHERE s.slug = ? AND i.title LIKE '%.%'
+                AND i.project_id IN (SELECT project_id FROM std_sites WHERE project_id IS NOT NULL)
+              ORDER BY i.issue_id",
+            [SiteStanding::NAH_SLUG],
+        );
+        foreach ($nahRows as $row) {
+            $nahIssues[RowValue::int($row, 'project_id')][] = new NoteIssue(
+                RowValue::int($row, 'issue_id'),
+                RowValue::string($row, 'title'),
+                RowValue::string($row, 'slug'),
+                RowValue::string($row, 'label'),
+            );
         }
 
         $sites = [];
@@ -383,6 +404,10 @@ final readonly class SiteStore
                 'test' => $test,
                 'upgrade_branch' => RowValue::stringOrNull($row, 'upgrade_branch'),
                 'project_id' => RowValue::intOrNull($row, 'project_id'),
+                'nah' => NahSteps::of(
+                    RowValue::string($row, 'shortcode'),
+                    $nahIssues[RowValue::intOrNull($row, 'project_id') ?? 0] ?? [],
+                ),
             ];
         }
         return $sites;
