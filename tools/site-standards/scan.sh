@@ -15,6 +15,7 @@
 # writes to a repo it checks, here or on a server. The logic is in scan.py.
 # A check marked `# memo: commit` is not rerun for a commit it has already
 # answered (memo.py keeps the answers in ~/.local/state/site-standards/).
+# A step the site has a NAh issue on is printed as passed and not checked.
 #
 # STEPS_REF=<ref> reads the step files from a ref instead. It says so on
 # stderr and is for a look at steps before they are deployed, not routine use.
