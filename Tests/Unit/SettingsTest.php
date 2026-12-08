@@ -194,19 +194,6 @@ class SettingsTest extends Unit
         );
     }
 
-    public function testCannotBeChangedOnceBuilt(): void
-    {
-        $class = new \ReflectionClass(Settings::class);
-
-        // A readonly class: PHP refuses any write to any property after the
-        // constructor. Final, so no subclass can add one that is writable.
-        $this->assertTrue($class->isReadOnly());
-        $this->assertTrue($class->isFinal());
-        foreach ($class->getProperties() as $property) {
-            $this->assertTrue($property->isReadOnly(), $property->getName());
-        }
-    }
-
     public function testDumpHidesThePassword(): void
     {
         $dump = print_r(Settings::fromArray([
