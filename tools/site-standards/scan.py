@@ -34,6 +34,11 @@ only. What it does, and what it deliberately does not:
   registry the runner scripts pick their image from). A site the registry
   gives no target gets "could not tell" for those steps. The target is sent
   to mg with the site, so mg's own checks use the same one.
+- A step the site has a NAh issue on ("Not Applicable here": an issue titled
+  <step>.<shortcode> in its project, in status NAh) is printed as passed and
+  its check is not run. mg lists those steps with the sites, so the list is
+  as it stood when the scan began. Nothing is reported for such a step: the
+  page counts it done from the issue, and opening the issue again opens it.
 - Nothing in a site's repo is written, committed or deployed.
 
 The document it sends is described in tools/import_site_standards.php.
@@ -262,8 +267,25 @@ def run_check(script, repo, param, site_env):
     return outcome, "".join(ch for ch in detail if ch.isprintable())[:255]
 
 
+def nah_steps(site):
+    """The steps mg says this site has a NAh issue on, each with its issue's number.
+
+    They come with the site list, read once when the scan starts. A list from
+    an mg that sends none, or anything not shaped like one, is no steps.
+    """
+    steps = {}
+    listed = site.get("nah")
+    for entry in listed if isinstance(listed, list) else []:
+        if isinstance(entry, dict) and isinstance(entry.get("step"), str) and type(entry.get("issue_id")) is int:
+            steps.setdefault(entry["step"], entry["issue_id"])
+    return steps
+
+
 def scan_site(site, files, work_root, env, tool_id=None, fresh=False, targets=None):
     """One site's entry in the document: its results, or why it was skipped.
+
+    A step the site has a NAh issue on (nah_steps) is printed as passed, its
+    check is not run, and it has no entry in the results.
 
     With a `tool_id`, a check that opted in (memo.is_memoizable) is not rerun
     while its key is unchanged: the answer the memo holds for the same commit,
@@ -339,9 +361,15 @@ def scan_site(site, files, work_root, env, tool_id=None, fresh=False, targets=No
     helpers = [os.path.join(checks_dir, name) for name in sorted(os.listdir(checks_dir))
                if not name.endswith(".sh") and os.path.isfile(os.path.join(checks_dir, name))]
     facts = {name: value for name, value in site_env.items() if name.startswith("SITE_")}
+    nah = nah_steps(site)
     for name, check, param in checks_for(site["standard"], files):
         script = os.path.join(checks_dir, check + ".sh")
         if not CHECK_NAME.match(check) or not os.path.isfile(script):
+            continue
+        if name in nah:
+            # No check is run and mg is sent no result: the page decides from
+            # the issue, so opening it again opens the step without a scan.
+            say(f"  {shortcode}: {SHOWN['pass']} {name}: (NAh, issue #{nah[name]}; not checked)")
             continue
         if param == "target":
             if php_target is None:
