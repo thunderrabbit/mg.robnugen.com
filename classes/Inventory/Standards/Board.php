@@ -6,6 +6,7 @@ namespace Inventory\Standards;
 
 use Database\Rows;
 use Database\RowValue;
+use Inventory\Fs\NewestAnswer;
 
 /**
  * The queries behind the standards page. It reads the rows and hands them to
@@ -158,6 +159,28 @@ final class Board implements SiteSource
     }
 
     /**
+     * The newest answer of a server's facts key, null when it has never
+     * answered: any server that is not of the FS standard. The database
+     * counts the age, so it is UTC against UTC whatever PHP's clock says.
+     */
+    private function fsNewest(int $serverId): ?NewestAnswer
+    {
+        $rows = $this->rows(
+            'SELECT answered_at_utc, facts_json,
+                    TIMESTAMPDIFF(SECOND, answered_at_utc, UTC_TIMESTAMP()) AS age_seconds
+               FROM fs_sweeps
+              WHERE ec2_server_id = ?
+              ORDER BY answered_at_utc DESC, fs_sweep_id DESC LIMIT 1',
+            [$serverId],
+        );
+        return $rows === [] ? null : NewestAnswer::fromStored(
+            RowValue::string($rows[0], 'answered_at_utc'),
+            RowValue::string($rows[0], 'facts_json'),
+            RowValue::int($rows[0], 'age_seconds'),
+        );
+    }
+
+    /**
      * @param array<mixed> $site a std_sites row
      * @return array{shortcode: string, project_id: ?int, autonomy: string, pinned: bool, sort_order: ?int, host: string, server_where: ?string, web_php: ?string, php_current: ?string, php_target: ?string, test_php: ?string, server_branch: ?string, server_commit: ?string, checked_branch: ?string, checked_commit: ?string, test_commit: ?string, last_checked_utc: ?string, skipped_reason: ?string, report: SiteReport}
      */
@@ -192,6 +215,7 @@ final class Board implements SiteSource
         $serverWhere = null;
         $webPhp = null;
         $testDomain = null;
+        $fsNewest = null;
         // The PHP the site is served on now: its named server's, else the first
         // domain's, as SiteStore::sites() chooses it for the scanner. Absent
         // until migration 47 is applied; the page must work before then.
@@ -208,8 +232,8 @@ final class Board implements SiteSource
             $namedServer = RowValue::intOrNull($site, 'server_ec2_site_domain_id') ?? 0;
             $testLinkId = RowValue::intOrNull($site, 'test_ec2_site_domain_id');
             $rows = $this->rows(
-                'SELECT l.ec2_site_domain_id, d.domain, l.path_prefix, d.directory, v.ssh_alias, v.login_confirmed_on,
-                        st.php_version
+                'SELECT l.ec2_site_domain_id, d.domain, l.path_prefix, d.directory, v.ec2_server_id, v.ssh_alias,
+                        v.login_confirmed_on, st.php_version
                    FROM ec2_site_domains l
                    JOIN ec2_domains d ON d.ec2_domain_id = l.ec2_domain_id
                    JOIN ec2_servers v ON v.ec2_server_id = d.ec2_server_id
@@ -239,6 +263,7 @@ final class Board implements SiteSource
                     . RowValue::string($rows[0], 'directory') . RowValue::string($rows[0], 'path_prefix');
                 $webPhp = RowValue::stringOrNull($rows[0], 'php_version');
                 $phpCurrent = $webPhp;
+                $fsNewest = $this->fsNewest(RowValue::int($rows[0], 'ec2_server_id'));
             }
         }
         // Absent until migration 48 is applied; the page must work before then.
@@ -300,6 +325,7 @@ final class Board implements SiteSource
             $host,
             $phpTarget,
             $followUps,
+            $fsNewest,
         );
 
         $openStates = [];
