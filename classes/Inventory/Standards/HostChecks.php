@@ -11,8 +11,8 @@ use Inventory\Fs\NewestAnswer;
  * the DreamHost sweep or the EC2 sweep brought back, and where the code is.
  * The dh_ prefix on four names is historical; it means "answered by mg from
  * host facts", for a site on either host. no_follow_up_waiting is answered
- * from the issues in the site's project, and fs_facts_key from the newest
- * answer of the server's facts key (fs_sweeps). Every other check belongs to
+ * from the issues in the site's project, and fs_facts_key and fs_fact from
+ * the newest answer of the server's facts key (fs_sweeps). Every other check belongs to
  * the scanner on Lemur 13.
  */
 final class HostChecks
@@ -23,6 +23,7 @@ final class HostChecks
         'dh_ssh_login',
         'dh_serves_php',
         'dh_test_serves_php',
+        'fs_fact',
         'fs_facts_key',
         'host_php_probe',
         'no_follow_up_waiting',
@@ -41,6 +42,7 @@ final class HostChecks
         'dh_ssh_login',
         'dh_serves_php',
         'dh_test_serves_php',
+        'fs_fact',
         'fs_facts_key',
         'host_php_probe',
         'repo_located',
@@ -56,6 +58,7 @@ final class HostChecks
             'dh_ssh_login' => self::sshLogin($facts),
             'dh_serves_php' => self::servesPhp($facts, $param ?? ''),
             'dh_test_serves_php' => self::testServesPhp($facts, $param ?? ''),
+            'fs_fact' => self::fsFact($facts, $param ?? ''),
             'fs_facts_key' => self::fsFactsKey($facts),
             'host_php_probe' => self::phpProbe($facts),
             'no_follow_up_waiting' => self::noFollowUpWaiting($facts),
@@ -142,6 +145,31 @@ final class HostChecks
             return new CheckResult(Outcome::Unknown, "the answer of $when is stored in a shape mg cannot read");
         }
         return new CheckResult(Outcome::Pass, "answered $when with " . count($newest->answer->facts) . ' facts');
+    }
+
+    /**
+     * Whether one fact in the server's newest answer has the value the step
+     * wants, written in the step's param as name=value. An answer that is
+     * old, missing or unreadable is not judged at all: fs_facts_key already
+     * fails for that, and a fact from last week says nothing about today.
+     */
+    private static function fsFact(SiteFacts $facts, string $wanted): CheckResult
+    {
+        if (preg_match('/\A([a-z0-9_]+)=(.+)\z/', $wanted, $m) !== 1) {
+            return new CheckResult(Outcome::Unknown, 'this step does not say which fact it wants, as name=value');
+        }
+        [, $name, $value] = $m;
+        $answer = $facts->fsNewest?->isFresh() === true ? $facts->fsNewest->answer : null;
+        if ($answer === null) {
+            return new CheckResult(Outcome::Unknown, 'no fresh facts answer to read');
+        }
+        $said = $answer->facts[$name] ?? null;
+        return match (true) {
+            $said === null => new CheckResult(Outcome::Unknown, "the server does not say: $name"),
+            $said === '' => new CheckResult(Outcome::Unknown, "the server could not tell: $name"),
+            $said === $value => new CheckResult(Outcome::Pass, "$name: $said"),
+            default => new CheckResult(Outcome::Fail, "$name: $said (wanted $value)"),
+        };
     }
 
     private static function servesPhp(SiteFacts $facts, string $wanted): CheckResult

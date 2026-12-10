@@ -344,4 +344,65 @@ final class StandardsHostChecksTest extends Unit
         $this->assertSame(Outcome::Fail, $answer->outcome);
         $this->assertSame('no server linked yet', $answer->detail);
     }
+
+    /**
+     * An EC2 site whose server answered a minute ago with these facts.
+     *
+     * @param array<string, string> $serverFacts
+     */
+    private function fsSiteSaying(array $serverFacts): SiteFacts
+    {
+        $json = json_encode(['answered_at_utc' => '2026-12-10T05:48:36Z'] + $serverFacts, JSON_THROW_ON_ERROR);
+
+        return $this->fsSite(NewestAnswer::fromStored('2026-12-10 05:48:36', $json, 60));
+    }
+
+    public function testAFactWithTheWantedValuePasses(): void
+    {
+        $answer = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying(['reboot_required' => 'no']));
+
+        $this->assertSame(Outcome::Pass, $answer->outcome);
+        $this->assertSame('reboot_required: no', $answer->detail);
+    }
+
+    public function testAFactWithAnotherValueFailsAndSaysWhatTheServerSaid(): void
+    {
+        $answer = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying(['reboot_required' => 'yes']));
+
+        $this->assertSame(Outcome::Fail, $answer->outcome);
+        $this->assertSame('reboot_required: yes (wanted no)', $answer->detail);
+    }
+
+    public function testAnEmptyOrMissingFactIsUnknownBecauseTheServerCouldNotTell(): void
+    {
+        $empty = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying(['reboot_required' => '']));
+        $missing = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying([]));
+
+        $this->assertSame(Outcome::Unknown, $empty->outcome);
+        $this->assertSame('the server could not tell: reboot_required', $empty->detail);
+        $this->assertSame(Outcome::Unknown, $missing->outcome);
+        $this->assertSame('the server does not say: reboot_required', $missing->detail);
+    }
+
+    public function testAFactIsNotReadFromAnOldAnswerOrFromNone(): void
+    {
+        $old = NewestAnswer::fromStored('2026-12-07 05:48:36', '{"reboot_required":"no"}', 3 * 86400);
+
+        foreach ([$this->fsSite($old), $this->fsSite(null), $this->fsSite(NewestAnswer::fromStored('2026-12-10 05:48:36', 'not json', 60))] as $facts) {
+            $answer = $this->answer('fs_fact', 'reboot_required=no', $facts);
+            $this->assertSame(Outcome::Unknown, $answer->outcome);
+            $this->assertSame('no fresh facts answer to read', $answer->detail);
+        }
+    }
+
+    public function testAFactStepThatDoesNotSayWhatItWantsIsUnknown(): void
+    {
+        $facts = $this->fsSiteSaying(['reboot_required' => 'no']);
+
+        foreach ([null, '', 'reboot_required', '=no', 'Reboot Required=no'] as $param) {
+            $answer = $this->answer('fs_fact', $param, $facts);
+            $this->assertSame(Outcome::Unknown, $answer->outcome);
+            $this->assertSame('this step does not say which fact it wants, as name=value', $answer->detail);
+        }
+    }
 }
