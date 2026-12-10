@@ -1,6 +1,6 @@
 ---
 title: The server answers through a read-only facts key
-status: idea
+status: proven
 whose_move: rob
 check: fs_facts_key
 ---
