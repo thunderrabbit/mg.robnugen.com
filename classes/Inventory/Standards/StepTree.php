@@ -44,7 +44,7 @@ final readonly class StepTree
     /**
      * The width of std_steps.check_param. Change the two together.
      */
-    public const int PARAM_MAX = 32;
+    public const int PARAM_MAX = 255;
 
     private const string HOW_TO_HEADING = '## How to do it';
 
