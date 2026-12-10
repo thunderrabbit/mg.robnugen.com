@@ -22,9 +22,10 @@ it himself.
 
 The check is mg's own. `tools/ec2-sweep/sweep_fs.sh` asks the `<alias>_facts`
 host and stores each answer; the step passes while the newest stored answer
-is well formed and no more than two days old. The sweep runs once a day, so
-one missed run is forgiven and a second fails the step, because an old
-answer says nothing about the server today.
+is well formed and no more than five minutes old, because an old answer
+says nothing about the server now. The sweep runs every two minutes while
+FS checks are still being added. Once they run smoothly it goes back to
+once a day, and the limit to two days.
 
 ## How to do it
 
