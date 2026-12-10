@@ -33,11 +33,19 @@ namespace Inventory\Standards;
  * step may carry it. The line is checked here and read by the next-step
  * script from the step file itself, as "model" is; nothing stores it.
  *
+ * A param longer than its column is refused too: MySQL would store it cut
+ * short without a word, and the check would be asked for the wrong thing.
+ *
  * Anything else is refused, so a typo in a file cannot quietly change what
  * the page says about a site.
  */
 final readonly class StepTree
 {
+    /**
+     * The width of std_steps.check_param. Change the two together.
+     */
+    public const int PARAM_MAX = 32;
+
     private const string HOW_TO_HEADING = '## How to do it';
 
     /**
@@ -178,6 +186,14 @@ final readonly class StepTree
             if ($whoseMove !== WhoseMove::Agent) {
                 throw new StandardsFormatException("{$path}: only an agent's step may say \"deploys: agent\"");
             }
+        }
+
+        $paramLength = mb_strlen($fields['param'] ?? '');
+        if ($paramLength > self::PARAM_MAX) {
+            throw new StandardsFormatException(
+                "{$path}: param is {$paramLength} characters, and mg keeps only " . self::PARAM_MAX
+                . ' (std_steps.check_param); the check would be given a cut-off param'
+            );
         }
 
         $lines = explode("\n", $parsed['body']);
