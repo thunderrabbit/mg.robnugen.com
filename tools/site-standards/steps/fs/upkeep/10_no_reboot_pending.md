@@ -1,6 +1,6 @@
 ---
 title: No reboot is pending
-status: idea
+status: proven
 whose_move: rob
 check: fs_fact
 param: reboot_required=no
