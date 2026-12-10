@@ -18,8 +18,13 @@ else can be checked until it answers.
 Installing the key is the first change to the server. A private Ansible
 playbook makes it true, one small task at a time, each with its own tag.
 Rob reads each task, sees its `--check --diff` against the server, and runs
-it himself. The check is not written yet: it would ask the `<alias>_facts`
-host for its answer and pass when a well-formed reply comes back.
+it himself.
+
+The check is mg's own. `tools/ec2-sweep/sweep_fs.sh` asks the `<alias>_facts`
+host and stores each answer; the step passes while the newest stored answer
+is well formed and no more than two days old. The sweep runs once a day, so
+one missed run is forgiven and a second fails the step, because an old
+answer says nothing about the server today.
 
 ## How to do it
 
