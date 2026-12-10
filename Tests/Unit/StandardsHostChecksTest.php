@@ -305,7 +305,7 @@ final class StandardsHostChecksTest extends Unit
 
     public function testAFreshWellFormedFactsAnswerPasses(): void
     {
-        $newest = NewestAnswer::fromStored('2026-12-10 05:48:36', '{"answered_at_utc":"2026-12-10T05:48:36Z","web_php":""}', 3600);
+        $newest = NewestAnswer::fromStored('2026-12-10 05:48:36', '{"answered_at_utc":"2026-12-10T05:48:36Z","web_php":""}', 120);
 
         $answer = $this->answer('fs_facts_key', null, $this->fsSite($newest));
         $this->assertSame(Outcome::Pass, $answer->outcome);
@@ -326,7 +326,7 @@ final class StandardsHostChecksTest extends Unit
 
         $answer = $this->answer('fs_facts_key', null, $this->fsSite($newest));
         $this->assertSame(Outcome::Fail, $answer->outcome);
-        $this->assertSame('last answered 2026-12-07 05:48 UTC, more than 2 days ago', $answer->detail);
+        $this->assertSame('last answered 2026-12-07 05:48 UTC, more than 5 minutes ago', $answer->detail);
     }
 
     public function testAStoredFactsAnswerThatCannotBeReadIsUnknownNotAFailure(): void

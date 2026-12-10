@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Inventory\Standards;
 
+use Inventory\Fs\NewestAnswer;
+
 /**
  * The checks mg answers itself, from tables it already has: the host facts
  * the DreamHost sweep or the EC2 sweep brought back, and where the code is.
@@ -134,7 +136,7 @@ final class HostChecks
         }
         $when = substr($newest->answeredAtUtc, 0, 16) . ' UTC';
         if (!$newest->isFresh()) {
-            return new CheckResult(Outcome::Fail, "last answered $when, more than 2 days ago");
+            return new CheckResult(Outcome::Fail, "last answered $when, more than " . NewestAnswer::FRESH_WORDS . ' ago');
         }
         if ($newest->answer === null) {
             return new CheckResult(Outcome::Unknown, "the answer of $when is stored in a shape mg cannot read");

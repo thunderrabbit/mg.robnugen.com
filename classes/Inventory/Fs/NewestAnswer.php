@@ -12,10 +12,13 @@ namespace Inventory\Fs;
 final readonly class NewestAnswer
 {
     /**
-     * The sweep runs once a day, so one missed run is forgiven and two are
-     * not.
+     * Five minutes while FS checks are still being added and the sweep runs
+     * every two minutes: a step is then judged on what the server says now,
+     * and two missed runs fail it. Once they run smoothly the sweep goes
+     * back to daily and this to two days (Rob, 10 Dec 2026).
      */
-    public const int FRESH_SECONDS = 2 * 86400;
+    public const int FRESH_SECONDS = 5 * 60;
+    public const string FRESH_WORDS = '5 minutes';
 
     /**
      * @param string $answeredAtUtc YYYY-MM-DD HH:MM:SS, the server's clock

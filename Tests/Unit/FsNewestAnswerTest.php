@@ -29,9 +29,9 @@ final class FsNewestAnswerTest extends Unit
         $this->assertNull($newest->answer);
     }
 
-    public function testItIsFreshForTwoDaysAndNoLonger(): void
+    public function testItIsFreshForFiveMinutesAndNoLonger(): void
     {
-        $this->assertTrue(NewestAnswer::fromStored('2026-01-02 03:04:05', '{}', 2 * 86400)->isFresh());
-        $this->assertFalse(NewestAnswer::fromStored('2026-01-02 03:04:05', '{}', 2 * 86400 + 1)->isFresh());
+        $this->assertTrue(NewestAnswer::fromStored('2026-01-02 03:04:05', '{}', 300)->isFresh());
+        $this->assertFalse(NewestAnswer::fromStored('2026-01-02 03:04:05', '{}', 301)->isFresh());
     }
 }
