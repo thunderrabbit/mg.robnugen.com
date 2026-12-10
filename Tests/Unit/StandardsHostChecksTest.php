@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Codeception\Test\Unit;
+use Inventory\Fs\NewestAnswer;
 use Inventory\Standards\CheckResult;
 use Inventory\Standards\FollowUp;
 use Inventory\Standards\HostChecks;
@@ -292,5 +293,55 @@ final class StandardsHostChecksTest extends Unit
         $facts = new SiteFacts([], null, null, null, HostKind::None);
 
         $this->assertSame('no domain or hostname linked yet', $this->answer('host_php_probe', null, $facts)->detail);
+    }
+
+    /**
+     * An EC2 site whose server's newest facts answer is the one given.
+     */
+    private function fsSite(?NewestAnswer $newest): SiteFacts
+    {
+        return new SiteFacts([$this->ec2Domain(null, '2026-12-10')], null, null, null, HostKind::Ec2, null, [], $newest);
+    }
+
+    public function testAFreshWellFormedFactsAnswerPasses(): void
+    {
+        $newest = NewestAnswer::fromStored('2026-12-10 05:48:36', '{"answered_at_utc":"2026-12-10T05:48:36Z","web_php":""}', 3600);
+
+        $answer = $this->answer('fs_facts_key', null, $this->fsSite($newest));
+        $this->assertSame(Outcome::Pass, $answer->outcome);
+        $this->assertSame('answered 2026-12-10 05:48 UTC with 2 facts', $answer->detail);
+    }
+
+    public function testAServerWhoseFactsKeyNeverAnsweredFails(): void
+    {
+        $answer = $this->answer('fs_facts_key', null, $this->fsSite(null));
+
+        $this->assertSame(Outcome::Fail, $answer->outcome);
+        $this->assertSame('the facts key has not answered yet', $answer->detail);
+    }
+
+    public function testAnOldFactsAnswerFailsAndSaysWhenItCame(): void
+    {
+        $newest = NewestAnswer::fromStored('2026-12-07 05:48:36', '{"answered_at_utc":"2026-12-07T05:48:36Z"}', 3 * 86400);
+
+        $answer = $this->answer('fs_facts_key', null, $this->fsSite($newest));
+        $this->assertSame(Outcome::Fail, $answer->outcome);
+        $this->assertSame('last answered 2026-12-07 05:48 UTC, more than 2 days ago', $answer->detail);
+    }
+
+    public function testAStoredFactsAnswerThatCannotBeReadIsUnknownNotAFailure(): void
+    {
+        $answer = $this->answer('fs_facts_key', null, $this->fsSite(NewestAnswer::fromStored('2026-12-10 05:48:36', 'not json', 60)));
+
+        $this->assertSame(Outcome::Unknown, $answer->outcome);
+        $this->assertSame('the answer of 2026-12-10 05:48 UTC is stored in a shape mg cannot read', $answer->detail);
+    }
+
+    public function testASiteWithNoServerLinkedFailsTheFactsKeyCheck(): void
+    {
+        $answer = $this->answer('fs_facts_key', null, new SiteFacts([], null, null, null, HostKind::None));
+
+        $this->assertSame(Outcome::Fail, $answer->outcome);
+        $this->assertSame('no server linked yet', $answer->detail);
     }
 }
