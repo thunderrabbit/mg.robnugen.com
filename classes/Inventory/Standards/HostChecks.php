@@ -11,7 +11,7 @@ use Inventory\Fs\NewestAnswer;
  * the DreamHost sweep or the EC2 sweep brought back, and where the code is.
  * The dh_ prefix on four names is historical; it means "answered by mg from
  * host facts", for a site on either host. no_follow_up_waiting is answered
- * from the issues in the site's project, and fs_facts_key and fs_fact from
+ * from the issues in the site's project, and fs_facts_key, fs_fact and fs_fact_age from
  * the newest answer of the server's facts key (fs_sweeps). Every other check belongs to
  * the scanner on Lemur 13.
  */
@@ -24,6 +24,7 @@ final class HostChecks
         'dh_serves_php',
         'dh_test_serves_php',
         'fs_fact',
+        'fs_fact_age',
         'fs_facts_key',
         'host_php_probe',
         'no_follow_up_waiting',
@@ -43,6 +44,7 @@ final class HostChecks
         'dh_serves_php',
         'dh_test_serves_php',
         'fs_fact',
+        'fs_fact_age',
         'fs_facts_key',
         'host_php_probe',
         'repo_located',
@@ -59,6 +61,7 @@ final class HostChecks
             'dh_serves_php' => self::servesPhp($facts, $param ?? ''),
             'dh_test_serves_php' => self::testServesPhp($facts, $param ?? ''),
             'fs_fact' => self::fsFact($facts, $param ?? ''),
+            'fs_fact_age' => self::fsFactAge($facts, $param ?? ''),
             'fs_facts_key' => self::fsFactsKey($facts),
             'host_php_probe' => self::phpProbe($facts),
             'no_follow_up_waiting' => self::noFollowUpWaiting($facts),
@@ -159,17 +162,77 @@ final class HostChecks
             return new CheckResult(Outcome::Unknown, 'this step does not say which fact it wants, as name=value');
         }
         [, $name, $value] = $m;
+        $said = self::fsSaid($facts, $name);
+        return match (true) {
+            $said instanceof CheckResult => $said,
+            $said === $value => new CheckResult(Outcome::Pass, "$name: $said"),
+            default => new CheckResult(Outcome::Fail, "$name: $said (wanted $value)"),
+        };
+    }
+
+    /**
+     * Whether a time the server reports (the newest database dump, the last
+     * log rotation) is close enough to when it answered. The step's param
+     * says how close, as name<2h or name<2d. Both times are the server's
+     * own, from one answer, so no other clock enters into it.
+     */
+    private static function fsFactAge(SiteFacts $facts, string $wanted): CheckResult
+    {
+        if (preg_match('/\A([a-z0-9_]+)<([1-9]\d*)([hd])\z/', $wanted, $m) !== 1) {
+            return new CheckResult(Outcome::Unknown, 'this step does not say which time it wants, as name<2h or name<2d');
+        }
+        [, $name, $count, $unit] = $m;
+        $said = self::fsSaid($facts, $name);
+        $answered = self::fsSaid($facts, 'answered_at_utc');
+        if ($said instanceof CheckResult) {
+            return $said;
+        }
+        if ($answered instanceof CheckResult) {
+            return $answered;
+        }
+        $at = self::fsTime($said);
+        $answeredAt = self::fsTime($answered);
+        if ($at === null) {
+            return new CheckResult(Outcome::Unknown, "$name is not a time: $said");
+        }
+        if ($answeredAt === null) {
+            return new CheckResult(Outcome::Unknown, "answered_at_utc is not a time: $answered");
+        }
+        $when = "$name: " . $at->format('Y-m-d H:i') . ' UTC';
+        $limit = (int) $count * ($unit === 'h' ? 3600 : 86400);
+        if ($answeredAt->getTimestamp() - $at->getTimestamp() < $limit) {
+            return new CheckResult(Outcome::Pass, $when);
+        }
+        $words = $count . ($unit === 'h' ? ' hour' : ' day') . ($count === '1' ? '' : 's');
+        return new CheckResult(Outcome::Fail, "$when, more than $words before the answer");
+    }
+
+    /**
+     * What the server's newest answer says for one fact, or why it cannot be
+     * read: there is no fresh answer, the answer does not carry the fact, or
+     * the server left it empty because it could not tell.
+     */
+    private static function fsSaid(SiteFacts $facts, string $name): string|CheckResult
+    {
         $answer = $facts->fsNewest?->isFresh() === true ? $facts->fsNewest->answer : null;
         if ($answer === null) {
             return new CheckResult(Outcome::Unknown, 'no fresh facts answer to read');
         }
         $said = $answer->facts[$name] ?? null;
-        return match (true) {
-            $said === null => new CheckResult(Outcome::Unknown, "the server does not say: $name"),
-            $said === '' => new CheckResult(Outcome::Unknown, "the server could not tell: $name"),
-            $said === $value => new CheckResult(Outcome::Pass, "$name: $said"),
-            default => new CheckResult(Outcome::Fail, "$name: $said (wanted $value)"),
+        return match ($said) {
+            null => new CheckResult(Outcome::Unknown, "the server does not say: $name"),
+            '' => new CheckResult(Outcome::Unknown, "the server could not tell: $name"),
+            default => $said,
         };
+    }
+
+    /**
+     * A time as the facts script prints it, 2026-01-02T03:04:05Z.
+     */
+    private static function fsTime(string $value): ?\DateTimeImmutable
+    {
+        $time = \DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i:s\\Z', $value, new \DateTimeZone('UTC'));
+        return $time === false || $time->format('Y-m-d\\TH:i:s\\Z') !== $value ? null : $time;
     }
 
     private static function servesPhp(SiteFacts $facts, string $wanted): CheckResult
