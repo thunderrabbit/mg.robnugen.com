@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Inventory\Standards;
 
+use Inventory\Fs\NewestAnswer;
+
 /**
  * The checks mg answers itself, from tables it already has: the host facts
  * the DreamHost sweep or the EC2 sweep brought back, and where the code is.
  * The dh_ prefix on four names is historical; it means "answered by mg from
  * host facts", for a site on either host. no_follow_up_waiting is answered
- * from the issues in the site's project. Every other check belongs to the
- * scanner on Lemur 13.
+ * from the issues in the site's project, and fs_facts_key from the newest
+ * answer of the server's facts key (fs_sweeps). Every other check belongs to
+ * the scanner on Lemur 13.
  */
 final class HostChecks
 {
@@ -20,14 +23,15 @@ final class HostChecks
         'dh_ssh_login',
         'dh_serves_php',
         'dh_test_serves_php',
+        'fs_facts_key',
         'host_php_probe',
         'no_follow_up_waiting',
         'repo_located',
     ];
 
     /**
-     * The checks whose words name a domain, a user or an ssh login, and so
-     * stay on the page. no_follow_up_waiting names only issues on mg, which
+     * The checks whose words name a domain, a user or an ssh login, or say
+     * when a private server last answered, and so stay on the page. no_follow_up_waiting names only issues on mg, which
      * the session doing the step has to be told.
      *
      * @var list<string>
@@ -37,6 +41,7 @@ final class HostChecks
         'dh_ssh_login',
         'dh_serves_php',
         'dh_test_serves_php',
+        'fs_facts_key',
         'host_php_probe',
         'repo_located',
     ];
@@ -51,6 +56,7 @@ final class HostChecks
             'dh_ssh_login' => self::sshLogin($facts),
             'dh_serves_php' => self::servesPhp($facts, $param ?? ''),
             'dh_test_serves_php' => self::testServesPhp($facts, $param ?? ''),
+            'fs_facts_key' => self::fsFactsKey($facts),
             'host_php_probe' => self::phpProbe($facts),
             'no_follow_up_waiting' => self::noFollowUpWaiting($facts),
             'repo_located' => self::repoLocated($facts),
@@ -112,6 +118,30 @@ final class HostChecks
             );
         }
         return new CheckResult(Outcome::Pass, '');
+    }
+
+    /**
+     * Whether the server's read-only facts key has answered lately, in the
+     * shape the importer stores. Every other FS step reads that answer, so
+     * an old one fails here rather than being judged as if it were today's.
+     */
+    private static function fsFactsKey(SiteFacts $facts): CheckResult
+    {
+        if ($facts->domains === []) {
+            return new CheckResult(Outcome::Fail, 'no server linked yet');
+        }
+        $newest = $facts->fsNewest;
+        if ($newest === null) {
+            return new CheckResult(Outcome::Fail, 'the facts key has not answered yet');
+        }
+        $when = substr($newest->answeredAtUtc, 0, 16) . ' UTC';
+        if (!$newest->isFresh()) {
+            return new CheckResult(Outcome::Fail, "last answered $when, more than " . NewestAnswer::FRESH_WORDS . ' ago');
+        }
+        if ($newest->answer === null) {
+            return new CheckResult(Outcome::Unknown, "the answer of $when is stored in a shape mg cannot read");
+        }
+        return new CheckResult(Outcome::Pass, "answered $when with " . count($newest->answer->facts) . ' facts');
     }
 
     private static function servesPhp(SiteFacts $facts, string $wanted): CheckResult

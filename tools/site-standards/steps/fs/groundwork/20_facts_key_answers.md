@@ -1,6 +1,6 @@
 ---
 title: The server answers through a read-only facts key
-status: idea
+status: proven
 whose_move: rob
 check: fs_facts_key
 ---
@@ -18,8 +18,14 @@ else can be checked until it answers.
 Installing the key is the first change to the server. A private Ansible
 playbook makes it true, one small task at a time, each with its own tag.
 Rob reads each task, sees its `--check --diff` against the server, and runs
-it himself. The check is not written yet: it would ask the `<alias>_facts`
-host for its answer and pass when a well-formed reply comes back.
+it himself.
+
+The check is mg's own. `tools/ec2-sweep/sweep_fs.sh` asks the `<alias>_facts`
+host and stores each answer; the step passes while the newest stored answer
+is well formed and no more than five minutes old, because an old answer
+says nothing about the server now. The sweep runs every two minutes while
+FS checks are still being added. Once they run smoothly it goes back to
+once a day, and the limit to two days.
 
 ## How to do it
 
