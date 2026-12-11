@@ -1,4 +1,7 @@
 RewriteEngine On
+# Run the root's HTTPS redirect first; without this, the rules in this
+# file replace it for everything in this folder (issue 973).
+RewriteOptions InheritBefore
 
 # DreamHost FastCGI strips the Authorization header by default. Re-expose it
 # so limited apps (BG Bells) can send "Authorization: Bearer <token>"; after

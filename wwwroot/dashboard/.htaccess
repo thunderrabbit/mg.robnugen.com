@@ -1,6 +1,9 @@
 # Enable URL rewriting for versioned JS/CSS paths
 # e.g., /dashboard/1.0.0/dashboard.js -> /dashboard/dashboard.js
 RewriteEngine On
+# Run the root's HTTPS redirect first; without this, the rules in this
+# file replace it for everything in this folder (issue 973).
+RewriteOptions InheritBefore
 
 # Rewrite versioned paths: {version}/filename.ext -> filename.ext
 # Version format: X.Y.Z (semantic versioning)

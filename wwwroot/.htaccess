@@ -4,6 +4,9 @@ RedirectMatch 307 ^/mcp$ /mcp/
 
 # Everything is served over HTTPS. Plain http only redirects, so a password
 # is never typed into a page an attacker on the network could have rewritten.
+# A folder whose own .htaccess turns on RewriteEngine replaces these rules
+# unless it also says RewriteOptions InheritBefore. Every such folder does;
+# any new one must too (issue 973).
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{HTTPS} !=on

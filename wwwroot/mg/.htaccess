@@ -1,5 +1,8 @@
 # Enable URL rewriting
 RewriteEngine On
+# Run the root's HTTPS redirect first; without this, the rules in this
+# file replace it for everything in this folder (issue 973).
+RewriteOptions InheritBefore
 
 # Rewrite /mg/{session_key} to /mg/index.php
 # Session keys are 11 characters: a-z, A-Z, 0-9, _, -
