@@ -3,4 +3,7 @@
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 
 RewriteEngine On
+# Run the root's HTTPS redirect first; without this, the rules in this
+# file replace it for everything in this folder (issue 973).
+RewriteOptions InheritBefore
 RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
