@@ -35,6 +35,7 @@ class SettingsTest extends Unit
             [
                 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret', 'stripe_price_developer',
                 'stripe_price_growth', 'telegram_bot_token', 'telegram_chat_id', 'image_store_path',
+                'inbox_push_secret',
             ] as $off_when_empty
         ) {
             $this->assertSame('', $settings->$off_when_empty, $off_when_empty);
@@ -63,6 +64,8 @@ class SettingsTest extends Unit
                 'telegram_bot_token' => '123:abc',
                 'telegram_chat_id' => '42',
                 'image_store_path' => '/home/u/files/images',
+                'inbox_push_secret' => str_repeat('s', 32),
+                'inbox_push_server' => 'https://ntfy.example.com',
             ] + $this->minimal(),
             '/home/u/example.com',
         );
@@ -78,6 +81,22 @@ class SettingsTest extends Unit
         $this->assertSame('123:abc', $settings->telegram_bot_token);
         $this->assertSame('42', $settings->telegram_chat_id);
         $this->assertSame('/home/u/files/images', $settings->image_store_path);
+        $this->assertSame(str_repeat('s', 32), $settings->inbox_push_secret);
+        $this->assertSame('https://ntfy.example.com', $settings->inbox_push_server);
+    }
+
+    public function testRefusesAGuessableInboxPushSecret(): void
+    {
+        $this->expectException(EConfigInvalid::class);
+        $this->expectExceptionMessage("'inbox_push_secret' must be empty or at least 32 characters");
+        Settings::fromArray(['inbox_push_secret' => str_repeat('s', 31)] + $this->minimal(), '/r');
+    }
+
+    public function testRefusesAnInboxPushServerWithoutHttps(): void
+    {
+        $this->expectException(EConfigInvalid::class);
+        $this->expectExceptionMessage("'inbox_push_server' must start with https://");
+        Settings::fromArray(['inbox_push_server' => 'http://ntfy.example.com'] + $this->minimal(), '/r');
     }
 
     public function testRefusesAMisspelledKey(): void
@@ -200,6 +219,7 @@ class SettingsTest extends Unit
             'stripe_secret_key' => 'sk_live_hush',
             'stripe_webhook_secret' => 'whsec_hush',
             'telegram_bot_token' => '123:token_hush',
+            'inbox_push_secret' => 'hush' . str_repeat('s', 32),
         ] + $this->minimal(), '/r'), true);
 
         $this->assertStringNotContainsString('correct horse', $dump);

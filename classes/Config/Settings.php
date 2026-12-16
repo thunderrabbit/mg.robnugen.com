@@ -18,9 +18,9 @@ namespace Config;
  * typo such as 'display_erors' cannot silently leave a setting at its
  * default.
  *
- * Stripe, Telegram and image_store_path default to '': billing, phone
- * notifications and issue images are each off on a server that leaves
- * theirs out.
+ * Stripe, Telegram, image_store_path and inbox_push_secret default to '':
+ * billing, phone notifications, issue images and inbox pushes are each off
+ * on a server that leaves theirs out.
  *
  * app_path is never configured: the loader passes the project root it is
  * running from, so a file copied from a sibling site cannot point this one
@@ -50,10 +50,18 @@ final readonly class Settings
         'telegram_bot_token',
         'telegram_chat_id',
         'image_store_path',
+        'inbox_push_secret',
+        'inbox_push_server',
     ];
 
     /** Never shown by __debugInfo(). */
-    private const array SECRETS = ['dbPass', 'stripe_secret_key', 'stripe_webhook_secret', 'telegram_bot_token'];
+    private const array SECRETS = [
+        'dbPass',
+        'stripe_secret_key',
+        'stripe_webhook_secret',
+        'telegram_bot_token',
+        'inbox_push_secret',
+    ];
 
     /**
      * @throws EConfigInvalid naming the first bad key
@@ -92,6 +100,12 @@ final readonly class Settings
         // checkout and the web root, readable only by this user. Empty turns
         // issue images off.
         public string $image_store_path = '',
+        // Inbox pushes (Inbox\Push\Pusher). The secret every agent's ntfy topic
+        // is worked out from, so changing it changes them all. Empty turns
+        // pushes off.
+        #[\SensitiveParameter]
+        public string $inbox_push_secret = '',
+        public string $inbox_push_server = 'https://ntfy.sh',
     ) {
         $required = [
             'app_path' => $app_path,
@@ -112,6 +126,12 @@ final readonly class Settings
         }
         if ($cookie_lifetime < 60 || $cookie_lifetime > self::MAX_COOKIE_LIFETIME) {
             throw new EConfigInvalid("Config 'cookie_lifetime' must be between 60 seconds and 400 days");
+        }
+        if ($inbox_push_secret !== '' && strlen($inbox_push_secret) < 32) {
+            throw new EConfigInvalid("Config 'inbox_push_secret' must be empty or at least 32 characters");
+        }
+        if (!str_starts_with($inbox_push_server, 'https://')) {
+            throw new EConfigInvalid("Config 'inbox_push_server' must start with https://");
         }
     }
 
@@ -158,6 +178,8 @@ final readonly class Settings
             telegram_bot_token: self::string($values, 'telegram_bot_token', $defaults->telegram_bot_token),
             telegram_chat_id: self::string($values, 'telegram_chat_id', $defaults->telegram_chat_id),
             image_store_path: self::string($values, 'image_store_path', $defaults->image_store_path),
+            inbox_push_secret: self::string($values, 'inbox_push_secret', $defaults->inbox_push_secret),
+            inbox_push_server: self::string($values, 'inbox_push_server', $defaults->inbox_push_server),
         );
     }
 
