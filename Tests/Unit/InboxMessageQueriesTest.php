@@ -446,6 +446,24 @@ class InboxMessageQueriesTest extends Unit
         $this->assertFalse($visibility->canSendTo(12, 10));
     }
 
+    public function testTheEveryoneRowSendsOnlyInsideTheSendersAccount(): void
+    {
+        $visibility = new Visibility($this->pdo);
+
+        $this->assertFalse($visibility->canSendTo(10, 20));
+        $this->assertFalse($visibility->canSendTo(10, 999));
+    }
+
+    public function testARowNamingThePeerSendsToAnotherAccount(): void
+    {
+        $visibility = new Visibility($this->pdo);
+        $visibility->addSendRow(10, 20);
+        $visibility->addSendRow(11, 20);
+
+        $this->assertTrue($visibility->canSendTo(10, 20));
+        $this->assertTrue($visibility->canSendTo(11, 20));
+    }
+
     public function testGetActorsByNameAreTheAccountsOwnInNameOrder(): void
     {
         $this->assertSame(

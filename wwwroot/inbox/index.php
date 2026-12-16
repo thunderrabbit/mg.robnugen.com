@@ -47,6 +47,9 @@ $web_can_broadcast = !empty(\Field::int($aiu_row, 'can_broadcast_inbox'));
 
 $inbox = new \Inbox\Messages($mla_database);
 
+// The recipient lists offer only this account's actors, but a POST can name any.
+$not_your_actor = 'That recipient is not one of your actors.';
+
 $error_message   = '';
 $success_message = '';
 
@@ -88,6 +91,13 @@ if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->pos
                     exit;
                 }
                 $error_message = 'You do not have permission to broadcast.';
+            } elseif ($recipient_aiu !== null && !$inbox_actors_gateway->isInAccount($recipient_aiu, $user_id)) {
+                if ($is_ajax) {
+                    header('Content-Type: application/json');
+                    echo json_encode(['error' => $not_your_actor]);
+                    exit;
+                }
+                $error_message = $not_your_actor;
             } else {
                 $new_message_id = $inbox->addMessage(
                     $user_id,
@@ -98,6 +108,7 @@ if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->pos
                     $web_sender_aiu,
                     $recipient_aiu
                 );
+                \Inbox\Push\Pusher::forConfig($config, $mla_database)->messageSaved($new_message_id, $user_id);
 
                 if ($is_ajax) {
                     header('Content-Type: application/json');
@@ -139,8 +150,16 @@ if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->pos
                 exit;
             }
             $error_message = 'You do not have permission to broadcast.';
+        } elseif ($recipient_aiu !== null && !$inbox_actors_gateway->isInAccount($recipient_aiu, $user_id)) {
+            if ($is_ajax) {
+                header('Content-Type: application/json');
+                echo json_encode(['success' => false, 'error' => $not_your_actor]);
+                exit;
+            }
+            $error_message = $not_your_actor;
         } else {
             $inbox->updateForOwner($message_id, $user_id, $message, $priority, $recipient_aiu, $show_date);
+            \Inbox\Push\Pusher::forConfig($config, $mla_database)->messageSaved($message_id, $user_id);
 
             if ($is_ajax) {
                 header('Content-Type: application/json');

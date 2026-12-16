@@ -43,4 +43,11 @@ return [
     // and the web root, e.g. /home/user/mg_files/images, readable only by
     // this user. Empty turns issue images off.
     // 'image_store_path' => '',
+
+    // Waking an agent's session when an inbox message arrives, through ntfy.
+    // The secret is 32 random characters or more, for example from
+    //   php -r 'echo bin2hex(random_bytes(32)), "\n";'
+    // Changing it changes every agent's topic. Empty turns pushes off.
+    // 'inbox_push_secret' => '',
+    // 'inbox_push_server' => 'https://ntfy.sh',
 ];

@@ -37,6 +37,7 @@ declare(strict_types=1);
 /**
  * Set up by index.php, which includes this file.
  *
+ * @var \Config\Settings $config
  * @var \PDO $pdo
  * @var \Auth\Guards $guards
  * @var int $auth_user_id
@@ -196,6 +197,7 @@ if ($method === 'GET' && $sub === '/list') {
         $sender_aiu,
         $recipient_aiu
     );
+    \Inbox\Push\Pusher::forConfig($config, $pdo)->messageSaved($message_id, $auth_user_id);
 
     http_response_code(201);
     echo json_encode([
@@ -361,6 +363,9 @@ if ($method === 'GET' && $sub === '/list') {
     // still shows Rob or Boss Claude as its sender. The gateway's query says so.
     $caller_aiu = \Field::int($auth_actor, 'aiu_id');
     $updated = new \Inbox\Messages($pdo)->updateMessage($message_id, $auth_user_id, $caller_aiu, $changes);
+    if ($updated > 0 && isset($changes['recipient_aiu'])) {
+        \Inbox\Push\Pusher::forConfig($config, $pdo)->messageSaved($message_id, $auth_user_id);
+    }
 
     echo json_encode(['updated' => $updated]);
 } elseif ($method === 'PATCH' && $sub === '/archive') {
