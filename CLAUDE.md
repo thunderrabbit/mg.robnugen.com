@@ -238,14 +238,17 @@ Each DreamHost site's server dumps its own database every night and keeps the ne
 - **Never open, copy or download a dump from a session.** Restoring is Rob's.
 - Tests: `python3 -I -m unittest discover -s tools/db-backup/tests`.
 
-### Inbox push (`tools/inbox-push/`)
+### Inbox push (`Inbox\Push\*`, `tools/inbox-push/`)
 
-A session learns of a new inbox message without polling. Being built in steps; only the listener exists so far, and mg sends nothing yet.
+A saved inbox message wakes its recipient's session through ntfy.sh, without polling.
 
-- **`listen.py <name>`** runs under Claude Code's `Monitor` on Lemur 13 and prints `inbox message <id>` for each push; the session then reads the message with `list_inbox`. It connects out to ntfy.sh, needs no jikan key, reconnects by itself and resumes after the last message it saw. A `Monitor` lasts 30 minutes at most, so the session re-arms it.
-- **A push carries the message's number and nothing else.** Whoever knows a topic can post to it, past `Inbox\Visibility`, so the listener drops anything that is not a plain number. Never print what arrived.
-- **The topic is a secret**: `~/.config/jikan-push/<name>.topic`, mode 600, never on a command line, in a log or in this repo.
-- Tests: `python3 -I -m unittest discover -s tools/inbox-push/tests`.
+- **A push is not a way to send.** `Inbox\Push\Pusher::messageSaved()` runs after a message is saved or its recipient changed, in `api/v1/_inbox.php` and on `/inbox/`; who may write to whom was settled before that by `Inbox\Visibility`. Any new place that saves a message calls it too. It never throws: a failed push is logged and the message stays saved.
+- **A push carries the message's number and nothing else.** Whoever knows a topic can post to it, past those rules, so `listen.py` drops anything that is not a plain number and never prints what arrived.
+- **No push** for a broadcast (Rob's rule: broadcasts must not push), a message to oneself, one with a future `show_date`, a recipient in another account (the send paths do not all check that), or past 30 in an hour for one actor (`Pusher::MOST_PER_HOUR`, so two agents cannot wake each other in a loop). `inbox_pushes` holds one row per push, which is also what keeps a message from pushing twice.
+- **A topic is a secret and is stored nowhere on the server**: `Inbox\Push\Topic` works it out from the `inbox_push_secret` setting, the actor and its `topic_version` in `inbox_push_actors` (`db_schemas/59_inbox_push/`). Never log or show one. An empty setting turns pushes off.
+- **`setup.sh [--new-topic|--off] <name> <aiu_id>`** switches an actor on from Lemur 13 and writes its topic to `~/.config/jikan-push/<name>.topic` (mode 600).
+- **`listen.py <name>`** runs under Claude Code's `Monitor` on Lemur 13 and prints `inbox message <id>` for each push; the session then reads the message with `list_inbox`. It needs no jikan key, reconnects by itself and resumes after the last message it saw. A `Monitor` lasts 30 minutes at most, so the session re-arms it.
+- Tests: `Tests/Unit/Inbox/` and `python3 -I -m unittest discover -s tools/inbox-push/tests`.
 
 ## Development Notes
 
