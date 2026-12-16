@@ -84,6 +84,23 @@ final class StandardsStepTreeTest extends Unit
         $this->assertNull(StepTree::fromFiles($files)->standards[0]->tracks[0]->steps[0]->checkParam);
     }
 
+    public function testAParamAsLongAsItsColumnIsAccepted(): void
+    {
+        $param = str_repeat('a', StepTree::PARAM_MAX);
+        $files = self::GOOD;
+        $files[self::STEP] = str_replace('param: 8.5', "param: $param", $files[self::STEP]);
+
+        $this->assertSame($param, StepTree::fromFiles($files)->standards[0]->tracks[0]->steps[0]->checkParam);
+    }
+
+    public function testRefusesAParamTheDatabaseWouldCutShort(): void
+    {
+        $files = self::GOOD;
+        $files[self::STEP] = str_replace('param: 8.5', 'param: ' . str_repeat('a', StepTree::PARAM_MAX + 1), $files[self::STEP]);
+
+        $this->refuses($files, '/10_rector_php_8_5_rules\.md: param is ' . (StepTree::PARAM_MAX + 1) . ' characters, and mg keeps only ' . StepTree::PARAM_MAX . '/');
+    }
+
     public function testTracksAndStepsComeBackInPositionOrder(): void
     {
         $files = self::GOOD + [

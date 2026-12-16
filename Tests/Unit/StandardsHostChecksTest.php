@@ -344,4 +344,118 @@ final class StandardsHostChecksTest extends Unit
         $this->assertSame(Outcome::Fail, $answer->outcome);
         $this->assertSame('no server linked yet', $answer->detail);
     }
+
+    /**
+     * An EC2 site whose server answered a minute ago with these facts.
+     *
+     * @param array<string, string> $serverFacts
+     */
+    private function fsSiteSaying(array $serverFacts): SiteFacts
+    {
+        $json = json_encode(['answered_at_utc' => '2026-12-10T05:48:36Z'] + $serverFacts, JSON_THROW_ON_ERROR);
+
+        return $this->fsSite(NewestAnswer::fromStored('2026-12-10 05:48:36', $json, 60));
+    }
+
+    public function testAFactWithTheWantedValuePasses(): void
+    {
+        $answer = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying(['reboot_required' => 'no']));
+
+        $this->assertSame(Outcome::Pass, $answer->outcome);
+        $this->assertSame('reboot_required: no', $answer->detail);
+    }
+
+    public function testAFactWithAnotherValueFailsAndSaysWhatTheServerSaid(): void
+    {
+        $answer = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying(['reboot_required' => 'yes']));
+
+        $this->assertSame(Outcome::Fail, $answer->outcome);
+        $this->assertSame('reboot_required: yes (wanted no)', $answer->detail);
+    }
+
+    public function testAnEmptyOrMissingFactIsUnknownBecauseTheServerCouldNotTell(): void
+    {
+        $empty = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying(['reboot_required' => '']));
+        $missing = $this->answer('fs_fact', 'reboot_required=no', $this->fsSiteSaying([]));
+
+        $this->assertSame(Outcome::Unknown, $empty->outcome);
+        $this->assertSame('the server could not tell: reboot_required', $empty->detail);
+        $this->assertSame(Outcome::Unknown, $missing->outcome);
+        $this->assertSame('the server does not say: reboot_required', $missing->detail);
+    }
+
+    public function testAFactIsNotReadFromAnOldAnswerOrFromNone(): void
+    {
+        $old = NewestAnswer::fromStored('2026-12-07 05:48:36', '{"reboot_required":"no"}', 3 * 86400);
+
+        foreach ([$this->fsSite($old), $this->fsSite(null), $this->fsSite(NewestAnswer::fromStored('2026-12-10 05:48:36', 'not json', 60))] as $facts) {
+            $answer = $this->answer('fs_fact', 'reboot_required=no', $facts);
+            $this->assertSame(Outcome::Unknown, $answer->outcome);
+            $this->assertSame('no fresh facts answer to read', $answer->detail);
+        }
+    }
+
+    public function testAFactStepThatDoesNotSayWhatItWantsIsUnknown(): void
+    {
+        $facts = $this->fsSiteSaying(['reboot_required' => 'no']);
+
+        foreach ([null, '', 'reboot_required', '=no', 'Reboot Required=no'] as $param) {
+            $answer = $this->answer('fs_fact', $param, $facts);
+            $this->assertSame(Outcome::Unknown, $answer->outcome);
+            $this->assertSame('this step does not say which fact it wants, as name=value', $answer->detail);
+        }
+    }
+
+    public function testATimeFactNotLongBeforeTheAnswerPasses(): void
+    {
+        // The answer in fsSiteSaying() came at 05:48:36.
+        $facts = $this->fsSiteSaying(['newest_mysql_dump_at' => '2026-12-10T04:37:06Z']);
+
+        $answer = $this->answer('fs_fact_age', 'newest_mysql_dump_at<2h', $facts);
+        $this->assertSame(Outcome::Pass, $answer->outcome);
+        $this->assertSame('newest_mysql_dump_at: 2026-12-10 04:37 UTC', $answer->detail);
+    }
+
+    public function testATimeFactTooLongBeforeTheAnswerFails(): void
+    {
+        $facts = $this->fsSiteSaying(['newest_mysql_dump_at' => '2026-12-10T03:37:06Z', 'logrotate_last_run_at' => '2026-12-08T00:00:03Z']);
+
+        $hours = $this->answer('fs_fact_age', 'newest_mysql_dump_at<2h', $facts);
+        $this->assertSame(Outcome::Fail, $hours->outcome);
+        $this->assertSame('newest_mysql_dump_at: 2026-12-10 03:37 UTC, more than 2 hours before the answer', $hours->detail);
+        $days = $this->answer('fs_fact_age', 'logrotate_last_run_at<2d', $facts);
+        $this->assertSame('logrotate_last_run_at: 2026-12-08 00:00 UTC, more than 2 days before the answer', $days->detail);
+        $this->assertSame(Outcome::Pass, $this->answer('fs_fact_age', 'logrotate_last_run_at<3d', $facts)->outcome);
+    }
+
+    public function testATimeFactThatIsEmptyMissingOrNotATimeIsUnknown(): void
+    {
+        $facts = $this->fsSiteSaying(['newest_mysql_dump_at' => '', 'web_php' => '8.1.2']);
+
+        $this->assertSame('the server could not tell: newest_mysql_dump_at', $this->answer('fs_fact_age', 'newest_mysql_dump_at<2h', $facts)->detail);
+        $this->assertSame('the server does not say: logrotate_last_run_at', $this->answer('fs_fact_age', 'logrotate_last_run_at<2d', $facts)->detail);
+        $notATime = $this->answer('fs_fact_age', 'web_php<2d', $facts);
+        $this->assertSame(Outcome::Unknown, $notATime->outcome);
+        $this->assertSame('web_php is not a time: 8.1.2', $notATime->detail);
+    }
+
+    public function testATimeFactIsNotReadFromAnOldAnswer(): void
+    {
+        $old = NewestAnswer::fromStored('2026-12-07 05:48:36', '{"answered_at_utc":"2026-12-07T05:48:36Z","newest_mysql_dump_at":"2026-12-07T05:37:06Z"}', 3 * 86400);
+
+        $answer = $this->answer('fs_fact_age', 'newest_mysql_dump_at<2h', $this->fsSite($old));
+        $this->assertSame(Outcome::Unknown, $answer->outcome);
+        $this->assertSame('no fresh facts answer to read', $answer->detail);
+    }
+
+    public function testATimeFactStepThatDoesNotSayItsLimitIsUnknown(): void
+    {
+        $facts = $this->fsSiteSaying(['newest_mysql_dump_at' => '2026-12-10T04:37:06Z']);
+
+        foreach ([null, 'newest_mysql_dump_at', 'newest_mysql_dump_at<2', 'newest_mysql_dump_at<0h', 'newest_mysql_dump_at=2h'] as $param) {
+            $answer = $this->answer('fs_fact_age', $param, $facts);
+            $this->assertSame(Outcome::Unknown, $answer->outcome);
+            $this->assertSame('this step does not say which time it wants, as name<2h or name<2d', $answer->detail);
+        }
+    }
 }
