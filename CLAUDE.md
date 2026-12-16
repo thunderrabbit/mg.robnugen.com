@@ -238,6 +238,15 @@ Each DreamHost site's server dumps its own database every night and keeps the ne
 - **Never open, copy or download a dump from a session.** Restoring is Rob's.
 - Tests: `python3 -I -m unittest discover -s tools/db-backup/tests`.
 
+### Inbox push (`tools/inbox-push/`)
+
+A session learns of a new inbox message without polling. Being built in steps; only the listener exists so far, and mg sends nothing yet.
+
+- **`listen.py <name>`** runs under Claude Code's `Monitor` on Lemur 13 and prints `inbox message <id>` for each push; the session then reads the message with `list_inbox`. It connects out to ntfy.sh, needs no jikan key, reconnects by itself and resumes after the last message it saw. A `Monitor` lasts 30 minutes at most, so the session re-arms it.
+- **A push carries the message's number and nothing else.** Whoever knows a topic can post to it, past `Inbox\Visibility`, so the listener drops anything that is not a plain number. Never print what arrived.
+- **The topic is a secret**: `~/.config/jikan-push/<name>.topic`, mode 600, never on a command line, in a log or in this repo.
+- Tests: `python3 -I -m unittest discover -s tools/inbox-push/tests`.
+
 ## Development Notes
 
 - No runtime dependencies — pure PHP with custom autoloader. `composer.json` holds dev tools (Codeception, phpcs, PHPStan) plus the platform requirement (PHP 8.5 and the extensions in `Startup\RequiredExtensions`; `prepend.php` fails by name if one is missing, so keep the two lists in step); `vendor/` is never deployed
