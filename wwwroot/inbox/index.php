@@ -98,6 +98,7 @@ if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->pos
                     $web_sender_aiu,
                     $recipient_aiu
                 );
+                \Inbox\Push\Pusher::forConfig($config, $mla_database)->messageSaved($new_message_id, $user_id);
 
                 if ($is_ajax) {
                     header('Content-Type: application/json');
@@ -141,6 +142,7 @@ if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->pos
             $error_message = 'You do not have permission to broadcast.';
         } else {
             $inbox->updateForOwner($message_id, $user_id, $message, $priority, $recipient_aiu, $show_date);
+            \Inbox\Push\Pusher::forConfig($config, $mla_database)->messageSaved($message_id, $user_id);
 
             if ($is_ajax) {
                 header('Content-Type: application/json');
