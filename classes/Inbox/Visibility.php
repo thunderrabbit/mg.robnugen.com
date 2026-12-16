@@ -6,8 +6,9 @@ namespace Inbox;
 
 /**
  * The inbox_visibility table: which actor may read or send to which other
- * actor's inbox. A row whose inbox_peer_aiu_id is NULL covers every actor;
- * with can_read = 1 it makes its owner a supervisor.
+ * actor's inbox. A row whose inbox_peer_aiu_id is NULL covers every actor of
+ * the owner's account; with can_read = 1 it makes its owner a supervisor.
+ * Sending to another account's actor takes a row that names that actor.
  */
 class Visibility
 {
@@ -51,16 +52,21 @@ class Visibility
 
     /**
      * Whether an actor may send to a peer: the first row found for that peer
-     * or for all actors must have can_send set.
+     * or for all actors must have can_send set. The all-actors row counts
+     * only for a peer in the actor's own account.
      */
     public function canSendTo(int $aiu_id, int $peer_aiu_id): bool
     {
         $stmt = $this->pdo->prepare(
             "SELECT can_send FROM inbox_visibility
              WHERE inbox_user_aiu_id = ?
-             AND (inbox_peer_aiu_id = ? OR inbox_peer_aiu_id IS NULL)"
+             AND (inbox_peer_aiu_id = ?
+                  OR (inbox_peer_aiu_id IS NULL AND EXISTS (
+                      SELECT 1 FROM agent_inbox_user me
+                      JOIN agent_inbox_user peer ON peer.user_id = me.user_id
+                      WHERE me.aiu_id = ? AND peer.aiu_id = ?)))"
         );
-        $stmt->execute([$aiu_id, $peer_aiu_id]);
+        $stmt->execute([$aiu_id, $peer_aiu_id, $aiu_id, $peer_aiu_id]);
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         return \Field::int($row, 'can_send') !== 0;
     }
