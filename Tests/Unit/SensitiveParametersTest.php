@@ -27,6 +27,8 @@ class SensitiveParametersTest extends Unit
             'Stripe secret key' => [\Config\Settings::class, '__construct', 'stripe_secret_key'],
             'Stripe webhook secret' => [\Config\Settings::class, '__construct', 'stripe_webhook_secret'],
             'Telegram bot token' => [\Config\Settings::class, '__construct', 'telegram_bot_token'],
+            'Inbox push secret' => [\Config\Settings::class, '__construct', 'inbox_push_secret'],
+            'Inbox push topic secret' => [\Inbox\Push\Topic::class, '__construct', 'secret'],
         ];
     }
 
