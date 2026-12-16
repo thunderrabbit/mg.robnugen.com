@@ -20,8 +20,8 @@ class PushStore
      * None for a broadcast (no recipient), a message to oneself, one the
      * inbox still hides or that is finished with, one that already pushed to
      * this actor, or once the actor has had $most pushes since $since. The
-     * recipient must belong to the message's account: the send paths do not
-     * all check that, and a push would wake someone else's agent.
+     * recipient must belong to the message's account: an inbox_visibility row
+     * can allow a message to another account's actor, but not waking it.
      *
      * @return array{aiu_id: int, version: int}|null
      */
